@@ -1,0 +1,18 @@
+name: keepalive
+on:
+  schedule:
+    - cron: '17 5 */3 * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS -X POST "https://sccsitmzizotszztwgdz.supabase.co/rest/v1/rpc/get_g" -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjY3NpdG16aXpvdHN6enR3Z2R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzcwNzUsImV4cCI6MjExMjIxMzA3NX0.zEQSAtq-TyXr4U51cnruw4XhYu7ULVHORKqWW2V_D6I" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjY3NpdG16aXpvdHN6enR3Z2R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzcwNzUsImV4cCI6MjExMjIxMzA3NX0.zEQSAtq-TyXr4U51cnruw4XhYu7ULVHORKqWW2V_D6I" -H "Content-Type: application/json" -d '{"p_id":"keepalive0000001"}'
+      - name: Keep workflow enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable || true
