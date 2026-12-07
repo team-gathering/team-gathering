@@ -35,6 +35,7 @@ button.btn.o{background:#fff;color:var(--red)}button.btn.s{padding:7px 11px;font
 .cd{display:flex;gap:8px;text-align:center}.cd div{flex:1;background:var(--red2);border-radius:12px;padding:8px 0}.cd b{display:block;font-size:22px}.cd span{font-size:11px}
 .res{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .leaflet-bar a{background:#fff!important;color:#1d5fe0!important;border-color:#c9d8f5!important}.leaflet-container{background:#fff}.leaflet-control-attribution{background:#fff!important;color:#8fa8d8!important}.leaflet-control-attribution a{color:#1d5fe0!important}#st{margin-inline-start:auto;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;background:var(--red2)}
+.nw{background:var(--red2);margin:0}.nw .res{border-color:var(--line)}.dis{opacity:.6}
 /* 3D + polish */
 button.btn{box-shadow:0 4px 0 #123f9c,0 8px 14px rgba(29,95,224,.25);transition:transform .08s,box-shadow .08s}
 button.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123f9c,0 2px 5px rgba(29,95,224,.25)}
@@ -62,12 +63,12 @@ nav button b{transition:transform .25s}nav button.on b{transform:translateY(-4px
 .nv{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:0;background:rgba(29,95,224,.9);color:#fff;font-size:26px;transform:translateY(-50%)}
 @media (prefers-reduced-motion:reduce){.pin3d{animation:none}.hero{transition:none}}
 </style></head>
-<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1><span id="st"></span></header>
+<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1><span id="st"></span></header><div id="nw" style="padding:10px 14px 0"></div>
 <main id="main"></main>
 <nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
 const $=(s,p=document)=>p.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],photos:[],history:[],room:'',me:'',joined:0,ph:{},meta:null};
+const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],photos:[],hist:[],adms:{},seen:0,news:[],nsup:0,history:[],room:'',me:'',joined:0,ph:{},meta:null};
 let S=load(), tab=new URLSearchParams(location.search).get('tab')||'home', map=null, marker=null;
 function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('tg')||'{}'))}catch{return structuredClone(DEF)}}
 function persist(){localStorage.setItem('tg',JSON.stringify(S))}
@@ -84,15 +85,16 @@ function importHash(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{
 
 // ---- live sync (Supabase RPC, no phone numbers ever leave the device) ----
 const SB='https://sccsitmzizotszztwgdz.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjY3NpdG16aXpvdHN6enR3Z2R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzcwNzUsImV4cCI6MjExMjIxMzA3NX0.zEQSAtq-TyXr4U51cnruw4XhYu7ULVHORKqWW2V_D6I';
-const CATS=['members','tasks','costs','photos'];
-const F={members:['id','name','rsvp','o'],tasks:['id','name','who','done','o'],costs:['id','name','amt','who','o'],photos:['id','url','at']};
+const CATS=['members','tasks','costs','photos','hist'];
+const F={members:['id','name','rsvp','o'],tasks:['id','name','who','done','o'],costs:['id','name','amt','who','o'],photos:['id','url','at'],hist:['id','title','date','place','at','d']};
 const GF=['title','date','place','lat','lng','notes'];
 const DEFO={m1:1,m2:2,m3:3,m4:4,m5:5,m6:6,m7:7,m8:8};
 const pick=(o,fs)=>Object.fromEntries(fs.map(f=>[f,o[f]===undefined?'':o[f]]));
 const pickG=o=>Object.fromEntries(GF.map(f=>[f,o[f]===undefined?null:o[f]]));
-function freshMeta(){const e=()=>({members:{},tasks:{},costs:{},photos:{}});return{t:e(),h:e(),dead:e(),pend:{},gt:0,gh:JSON.stringify(pickG(DEF.g)),first:0}}
+function freshMeta(){const e=()=>({members:{},tasks:{},costs:{},photos:{},hist:{}});return{t:e(),h:e(),dead:e(),pend:{},gt:0,gh:JSON.stringify(pickG(DEF.g)),first:0}}
 if(!S.meta){S.meta=freshMeta();S.meta.gh=''}
-S.ph=S.ph||{};S.photos=S.photos||[];
+S.ph=S.ph||{};S.photos=S.photos||[];S.hist=S.hist||[];S.adms=S.adms||{};S.news=S.news||[];['t','h','dead'].forEach(k=>{if(!S.meta[k].hist)S.meta[k].hist={}});
+const isAdm=()=>!!(S.adms&&S.adms[S.room]);const genKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
 function reconcile(){const m=S.meta,now=Date.now();
  CATS.forEach(c=>{const seen={};S[c].forEach(e=>{seen[e.id]=1;if(F[c].includes('o')&&e.o==null)e.o=DEFO[e.id]||(now+Math.random());if(c==='members'&&e.phone)S.ph[e.id]=e.phone;
    const h=JSON.stringify(pick(e,F[c]));if(m.h[c][e.id]!==h){m.h[c][e.id]=h;m.t[c][e.id]=now;delete m.dead[c][e.id];m.pend[c+e.id]=now}});
@@ -101,32 +103,45 @@ function reconcile(){const m=S.meta,now=Date.now();
 function patch(all){const m=S.meta,p={};
  CATS.forEach(c=>{p[c]={};S[c].forEach(e=>{if(all||m.pend[c+e.id])p[c][e.id]=Object.assign(pick(e,F[c]),{_t:m.t[c][e.id]})});Object.keys(m.dead[c]).forEach(id=>{if(all||m.pend[c+id])p[c][id]={_d:1,_t:m.t[c][id]}})});
  p.g=Object.assign(pickG(S.g),{_t:m.gt});return p}
+const RL={y:'جاي ✅',m:'يمكن 🤔',n:'مش جاي ✕'};
+function note(s){if(S.nsup)return;if(S.news[0]&&S.news[0].s===s)return;S.news.unshift({s,at:Date.now()});S.news=S.news.slice(0,30)}
+function newsFor(c,old,r){if(c==='members'){if(!old)return '👤 عضو جديد: '+r.name;if(old.rsvp!==r.rsvp&&r.rsvp)return '🗳 '+r.name+': '+RL[r.rsvp]}
+ else if(c==='tasks'){if(!old)return '🍖 مهمة جديدة: '+r.name;if(!!old.done!==!!r.done)return '🍖 '+r.name+(r.done?' اتنفذت ✅':' رجعت مفتوحة');if(old.who!==r.who)return '🍖 '+r.name+' اتوزعت'}
+ else if(c==='costs'){if(!old)return '💰 مصروف جديد: '+r.name}
+ else if(c==='photos'){if(!old)return '📷 صورة جديدة'}
+ else if(c==='hist'){if(!old)return '🗂 خروجة اتأرشفت: '+r.title}
+ return ''}
 function apply(doc){const ch=new Set();if(!doc)return ch;const m=S.meta;
  CATS.forEach(c=>{const R=doc[c]||{};Object.keys(R).forEach(id=>{const r=R[id],lt=m.t[c][id]||0;if((r._t||0)<=lt)return;m.t[c][id]=r._t;ch.add(c);
    if(r._d){S[c]=S[c].filter(e=>e.id!==id);delete m.h[c][id];m.dead[c][id]=1;delete m.pend[c+id]}
-   else{delete m.dead[c][id];delete m.pend[c+id];let e=S[c].find(x=>x.id===id);const f=pick(r,F[c]);if(e)Object.assign(e,f);else{e=Object.assign({},f,c==='members'?{phone:S.ph[id]||''}:{});S[c].push(e)}m.h[c][id]=JSON.stringify(pick(e,F[c]))}})
+   else{delete m.dead[c][id];delete m.pend[c+id];let e=S[c].find(x=>x.id===id);const f=pick(r,F[c]);const nn=newsFor(c,e,f);if(nn)note(nn);if(e)Object.assign(e,f);else{e=Object.assign({},f,c==='members'?{phone:S.ph[id]||''}:{});S[c].push(e)}m.h[c][id]=JSON.stringify(pick(e,F[c]))}})
   if(F[c].includes('o'))S[c].sort((a,b)=>(a.o||0)-(b.o||0))});
- if(doc.g&&(doc.g._t||0)>m.gt){Object.assign(S.g,pickG(doc.g));m.gt=doc.g._t;m.gh=JSON.stringify(pickG(S.g));delete m.pend.g;ch.add('g')}
+ if(doc.g&&(doc.g._t||0)>m.gt){Object.assign(S.g,pickG(doc.g));m.gt=doc.g._t;m.gh=JSON.stringify(pickG(S.g));delete m.pend.g;ch.add('g');note('📍 تفاصيل التجمع اتحدثت')}
  return ch}
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
 let busy=0,kt,need=0;
 function kick(){clearTimeout(kt);kt=setTimeout(tick,350)}
-function st(ok){const e=document.getElementById('st');if(e)e.textContent=ok?'● مباشر':'○ غير متصل'}
+function st(ok){const e=document.getElementById('st');if(e)e.textContent=(ok?'● مباشر':'○ غير متصل')+(isAdm()?' 👑':'')}
 const editing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function renderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function afterApply(ch){const rel={home:['g','members','tasks'],tasks:['tasks','members'],members:['members','tasks'],gallery:['photos'],more:['costs','members']}[tab]||[];if(rel.some(k=>ch.has(k))){if(editing())need=1;else renderKeep()}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(need&&!editing()){need=0;renderKeep()}},250));
 async function tick(){if(!S.room||busy)return;busy=1;try{const m=S.meta,sent=Object.assign({},m.pend),all=m.first;let doc;
-  if(all||Object.keys(sent).length){doc=await rpc('put_g',{p_id:S.room,patch:patch(all)});m.first=0;Object.keys(sent).forEach(k=>{if(m.pend[k]===sent[k])delete m.pend[k]})}
+  if(all||Object.keys(sent).length){doc=await rpc('put_g',{p_id:S.room,patch:patch(all),p_key:S.adms[S.room]||null});m.first=0;Object.keys(sent).forEach(k=>{if(m.pend[k]===sent[k])delete m.pend[k]})}
   else doc=await rpc('get_g',{p_id:S.room});
-  const ch=apply(doc);persist();if(ch.size)afterApply(ch);st(1)}catch(e){st(0)}busy=0}
+  const ch=apply(doc);S.nsup=0;migrate();persist();if(ch.size)afterApply(ch);showNews();st(1)}catch(e){st(0)}busy=0}
+function migrate(){let c=0;S.members.forEach(m=>{if(m.name==='شريف زهايمر'){m.name='حليمو';c=1}});if(c){save();if(tab==='members'||tab==='home'||tab==='tasks')renderKeep()}}
+function showNews(){const e=document.getElementById('nw');if(!e)return;if(!S.news.length){e.innerHTML='';return}
+ e.innerHTML=`<div class="card nw"><h2>✨ جديد من آخر زيارة (${S.news.length})</h2>${S.news.slice(0,6).map(n=>`<div class="res">${esc(n.s)}</div>`).join('')}${S.news.length>6?`<p class="muted">و ${S.news.length-6} تغييرات تانية</p>`:''}<button class="btn s" id="nwok">تمام ✓</button></div>`;
+ document.getElementById('nwok').onclick=()=>{S.news=[];S.seen=Date.now();persist();showNews()}}
 function startSync(){setInterval(()=>{if(document.visibilityState==='visible')tick()},4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});addEventListener('online',tick);tick()}
 const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(14))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-function ensureRoom(){if(!S.room){S.room=genCode();S.meta.first=1;reconcile();persist()}}
-function joinHash(){const m=location.hash.match(/^#g=([A-Za-z0-9]{10,40})$/);if(!m)return;const code=m[1];history.replaceState(null,'',location.pathname);if(code===S.room)return;
+function ensureRoom(){if(!S.room){S.room=genCode();S.adms[S.room]=genKey();S.meta.first=1;reconcile();persist()}else if(!S.joined&&!S.adms[S.room]){S.adms[S.room]=genKey();persist()}}
+function joinHash(){const m=location.hash.match(/^#g=([A-Za-z0-9]{10,40})$/),a=location.hash.match(/^#a=([a-z0-9]{10,40})\.([a-z0-9]{16,40})$/);if(!m&&!a)return;const code=m?m[1]:a[1];history.replaceState(null,'',location.pathname);
+ if(a)S.adms[code]=a[2];if(code===S.room){persist();return}
  if(S.room&&(S.tasks.length||S.costs.length||S.g.title)&&!confirm('هتنضم لتجمع الفريق؟ البيانات اللي عندك على الموبايل ده هتتبدل ببيانات التجمع.'))return;
  reconcile();S.members.forEach(x=>{if(x.phone)S.ph[x.id]=x.phone});
- S.room=code;S.joined=1;S.g=structuredClone(DEF.g);S.members=[];S.tasks=[];S.costs=[];S.photos=[];S.meta=freshMeta();persist();toast('تم الانضمام للتجمع ✅')}
+ S.room=code;S.joined=1;S.nsup=1;S.news=[];S.g=structuredClone(DEF.g);S.members=[];S.tasks=[];S.costs=[];S.photos=[];S.hist=[];S.meta=freshMeta();persist();toast(a?'تم استرجاع الأدمن 👑':'تم الانضمام للتجمع ✅')}
 // ---- helpers ----
 const gmaps=()=>S.g.lat!=null?`https://www.google.com/maps/search/?api=1&query=${S.g.lat},${S.g.lng}`:'';
 const fmtDate=d=>d?new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
@@ -140,7 +155,7 @@ function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()
 // ---- tabs ----
 const TABS=[['home','📍','التجمع'],['tasks','🍖','المهام'],['members','👥','الأعضاء'],['gallery','📷','الصور'],['more','✨','المزيد']];
 function nav(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}}}
-function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,members:rMembers,gallery:rGallery,more:rMore})[tab]();window.scrollTo(0,0)}
+function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,members:rMembers,gallery:rGallery,more:rMore})[tab]();window.scrollTo(0,0);showNews()}
 // ---- HOME ----
 function heroHTML(){const g=S.g,c=k=>S.members.filter(m=>m.rsvp===k).length,td=S.tasks.filter(t=>t.done).length,me=S.members.find(m=>m.id===S.me);
  return `<div class="scene"><div class="hero" id="hero"><div class="row2"><div class="pin3d">${'<img src="icon-192.png" alt="" style="transform:translateZ(%spx)">'.replace('%s','0')}${[-6,-3,3,6].map(z=>`<img src="icon-192.png" alt="" style="transform:translateZ(${z}px);opacity:.9">`).join('')}</div>
@@ -156,21 +171,21 @@ function heroTilt(){const el=$('#hero');if(!el)return;const set=(x,y)=>{const r=
  const end=()=>{el.classList.remove('mv');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')};el.ontouchend=el.onpointerleave=end;
  el.onclick=e=>{const b=e.target.closest('[data-rs]');if(b){const m=S.members.find(x=>x.id===S.me);m.rsvp=b.dataset.rs;save();render();return}if(e.target.id==='notme'){S.me='';persist();render()}};
  const w=$('#who');if(w)w.onchange=()=>{if(w.value){S.me=w.value;persist();render()}}}
-function rHome(){const g=S.g;$('#main').innerHTML=heroHTML()+`
-<div class="card"><h2>تفاصيل التجمع</h2>
-<label>اسم الخروجة</label><input id="gt" value="${esc(g.title)}" placeholder="مثال: شوي الجمعة في البر">
-<label>التاريخ والوقت</label><input id="gd" type="datetime-local" value="${esc(g.date)}">
-<label>ملاحظات</label><input id="gn" value="${esc(g.notes)}" placeholder="مثال: الكل يجيب كرسي">
+function rHome(){const g=S.g,AD=isAdm(),dis=AD?'':'disabled';$('#main').innerHTML=heroHTML()+`
+<div class="card"><h2>تفاصيل التجمع</h2>${AD?'':'<p class="muted">🔒 الأدمن بس هو اللي يعدل التفاصيل والمكان.</p>'}
+<label>اسم الخروجة</label><input id="gt" ${dis} value="${esc(g.title)}" placeholder="مثال: شوي الجمعة في البر">
+<label>التاريخ والوقت</label><input id="gd" ${dis} type="datetime-local" value="${esc(g.date)}">
+<label>ملاحظات</label><input id="gn" ${dis} value="${esc(g.notes)}" placeholder="مثال: الكل يجيب كرسي">
 </div>
 <div class="card"><h2>نقطة التجمع</h2>
-<div class="row"><input id="q" placeholder="ابحث عن مكان..." enterkeyhint="search"><button class="btn s fit" id="sq">بحث</button></div>
+<div class="row"><input id="q" ${dis} placeholder="ابحث عن مكان..." enterkeyhint="search"><button class="btn s fit" id="sq" ${dis}>بحث</button></div>
 <div id="res"></div><div id="map"></div>
 <p class="muted" id="pl">${g.place?'📍 '+esc(g.place):'اضغط على الخريطة أو ابحث لتحديد نقطة التجمع'}</p>
-<div class="row"><button class="btn o s" id="loc">موقعي الحالي</button><button class="btn o s" id="gm" ${g.lat==null?'disabled':''}>فتح في Google Maps</button></div></div>
+<div class="row"><button class="btn o s" id="loc" ${dis}>موقعي الحالي</button><button class="btn o s" id="gm" ${g.lat==null?'disabled':''}>فتح في Google Maps</button></div></div>
 <div class="card"><h2>إبلاغ الفريق</h2><p class="muted">يفتح واتساب برسالة فيها المكان (رابط Google Maps) والموعد ولينك التطبيق. ابعتها لجروب الفريق، ولما حد يفتح اللينك المهام والأعضاء بتوصله.</p>
 <button class="btn full" id="send">📲 ابعت للجروب على واتساب</button>
 <button class="btn o full" id="cp">نسخ الرسالة</button><button class="btn o full" id="ics">📅 إضافة للتقويم (تذكير قبلها بساعة)</button></div>
-<button class="btn o full" id="new">+ تجمع جديد (يحفظ القديم في السجل)</button>`;
+${AD?'<button class="btn o full" id="new">🗂 خروجة جديدة (القديمة بتتحفظ في الأرشيف)</button>':''}`;
  ['gt:title','gd:date','gn:notes'].forEach(p=>{const[i,k]=p.split(':');$('#'+i).oninput=e=>{S.g[k]=e.target.value;save();cd()}});
  initMap();cd();heroTilt();weather();
  $('#sq').onclick=search;$('#q').onkeydown=e=>{if(e.key==='Enter')search()};
@@ -179,13 +194,17 @@ function rHome(){const g=S.g;$('#main').innerHTML=heroHTML()+`
  $('#send').onclick=()=>{if(S.g.lat==null)return toast('حدد نقطة التجمع الأول');wa(msg())};
  $('#cp').onclick=()=>navigator.clipboard.writeText(msg()).then(()=>toast('تم النسخ'));
  $('#ics').onclick=ics;
- $('#new').onclick=()=>{if(confirm('تبدأ تجمع جديد؟ القديم هيتحفظ في السجل.')){S.history.unshift({g:S.g,members:S.members,tasks:S.tasks,costs:S.costs,at:Date.now()});S.history=S.history.slice(0,20);S.g=structuredClone(DEF.g);S.tasks=[];S.costs=[];S.members.forEach(m=>m.rsvp='');save();render()}}}
+ if($('#new'))$('#new').onclick=archive}
+function archive(){if(!isAdm())return;if(!confirm('تبدأ خروجة جديدة؟ الحالية هتتحفظ في الأرشيف (تفاصيل، ردود، مهام، مصاريف، صور) والردود هتتصفر.'))return;const nm=id=>(S.members.find(x=>x.id===id)||{}).name||'';
+ const snap={g:S.g,m:S.members.map(m=>({n:m.name,r:m.rsvp})),t:S.tasks.map(t=>({n:t.name,w:nm(t.who),d:t.done})),c:S.costs.map(c=>({n:c.name,a:c.amt,w:nm(c.who)})),p:S.photos.map(p=>p.url)};
+ S.hist.unshift({id:uid(),title:S.g.title||'خروجة',date:S.g.date||'',place:S.g.place||'',at:Date.now(),d:JSON.stringify(snap)});
+ S.g=structuredClone(DEF.g);S.tasks=[];S.costs=[];S.photos=[];S.members.forEach(m=>m.rsvp='');save();render();toast('تم الأرشفة ✅')}
 let cdT;function cd(){clearInterval(cdT);const el=$('#cd');if(!el)return;const f=()=>{if(!$('#cd'))return clearInterval(cdT);const t=S.g.date?new Date(S.g.date)-Date.now():NaN;if(isNaN(t))return el.innerHTML='';if(t<0)return el.innerHTML='<span class="pill">التجمع بدأ أو خلص</span>';const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60;el.innerHTML=`<div class="cd"><div><b>${d}</b><span>يوم</span></div><div><b>${h}</b><span>ساعة</span></div><div><b>${m}</b><span>دقيقة</span></div></div>`};f();cdT=setInterval(f,30000)}
 function initMap(){const c=S.g.lat!=null?[S.g.lat,S.g.lng]:[24.4539,54.3773];map=L.map('map',{zoomControl:true}).setView(c,S.g.lat!=null?15:10);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
  L.Icon.Default.imagePath='https://unpkg.com/leaflet@1.9.4/dist/images/';if(S.g.lat!=null)marker=L.marker(c).addTo(map);
  map.on('click',e=>setPlace(e.latlng.lat,e.latlng.lng,'نقطة على الخريطة'));setTimeout(()=>map&&map.invalidateSize(),200)}
-function setPlace(lat,lng,name){S.g.lat=+lat.toFixed(6);S.g.lng=+lng.toFixed(6);S.g.place=name;save();if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],Math.max(map.getZoom(),15));$('#pl').textContent='📍 '+name;$('#gm').disabled=false;$('#res').innerHTML=''}
+function setPlace(lat,lng,name){if(!isAdm())return;S.g.lat=+lat.toFixed(6);S.g.lng=+lng.toFixed(6);S.g.place=name;save();if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],Math.max(map.getZoom(),15));$('#pl').textContent='📍 '+name;$('#gm').disabled=false;$('#res').innerHTML=''}
 async function search(){const q=$('#q').value.trim();if(!q)return;$('#res').innerHTML='<div class="res muted">جاري البحث...</div>';
  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ar&q='+encodeURIComponent(q))).json();
  $('#res').innerHTML=r.length?r.map((x,i)=>`<div class="res" data-i="${i}">📍 ${esc(x.display_name)}</div>`).join(''):'<div class="res muted">مفيش نتائج</div>';
@@ -209,13 +228,13 @@ function rTasks(){const opts=m=>'<option value="">بدون مسؤول</option>'+
 const RS={'':['لسه','#fde8ea'],y:['جاي ✅','#fde8ea'],n:['مش جاي ✕','#fde8ea'],m:['يمكن 🤔','#fde8ea']};
 function rMembers(){const c=k=>S.members.filter(m=>m.rsvp===k).length;
  $('#main').innerHTML=`<div class="card"><h2>الأعضاء (${S.members.length})</h2><p class="muted">جاي: ${c('y')} · يمكن: ${c('m')} · مش جاي: ${c('n')}</p>
- <label>الاسم</label><input id="mn" placeholder="اسم العضو"><label>رقم واتساب (اختياري، بكود الدولة)</label><input id="mp" type="tel" placeholder="9715xxxxxxxx">
- <button class="btn full" id="ma">إضافة عضو</button></div>
+ ${isAdm()?`<label>الاسم</label><input id="mn" placeholder="اسم العضو"><label>رقم واتساب (اختياري، بكود الدولة)</label><input id="mp" type="tel" placeholder="9715xxxxxxxx">
+ <button class="btn full" id="ma">إضافة عضو</button>`:'<p class="muted">🔒 الأدمن بس هو اللي يضيف أو يمسح أعضاء. انت تقدر تسجل ردك من الصفحة الرئيسية.</p>'}</div>
  <div class="card">${S.members.length?S.members.map(m=>`<div class="item"><span class="av ${m.rsvp}">${esc([...m.name.replace(/^(مهندس|م\.)\s+/,'')][0]||'?')}</span><div class="t"><span style="font-weight:700">${esc(m.name)}</span><small>${esc(m.phone||'')} ${S.tasks.filter(t=>t.who===m.id).map(t=>'· '+esc(t.name)).join(' ')}</small></div>
  <select style="width:105px;padding:6px" data-r="${m.id}">${Object.entries(RS).map(([k,v])=>`<option value="${k}" ${m.rsvp===k?'selected':''}>${v[0]}</option>`).join('')}</select>
- ${m.phone?`<button class="btn s fit" data-w="${m.id}">💬</button>`:''}<button class="x" data-d="${m.id}">✕</button></div>`).join(''):'<p class="muted">لسه مفيش أعضاء.</p>'}</div>`;
- $('#ma').onclick=()=>{const n=$('#mn').value.trim();if(!n)return;S.members.push({id:uid(),name:n,phone:$('#mp').value.trim(),rsvp:''});save();render()};
- $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.members=S.members.filter(x=>x.id!==d.dataset.d);S.tasks.forEach(t=>{if(t.who===d.dataset.d)t.who=''});save();return render()}
+ ${m.phone?`<button class="btn s fit" data-w="${m.id}">💬</button>`:''}${isAdm()?`<button class="x" data-d="${m.id}">✕</button>`:''}</div>`).join(''):'<p class="muted">لسه مفيش أعضاء.</p>'}</div>`;
+ if($('#ma'))$('#ma').onclick=()=>{const n=$('#mn').value.trim();if(!n)return;S.members.push({id:uid(),name:n,phone:$('#mp').value.trim(),rsvp:''});save();render()};
+ $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d&&isAdm()){S.members=S.members.filter(x=>x.id!==d.dataset.d);S.tasks.forEach(t=>{if(t.who===d.dataset.d)t.who=''});save();return render()}
   const w=e.target.closest('[data-w]');if(w){const m=S.members.find(x=>x.id===w.dataset.w),mine=S.tasks.filter(t=>t.who===m.id).map(t=>t.name).join('، ');if(S.g.lat==null)return toast('حدد نقطة التجمع الأول');wa(`أهلاً ${m.name} 👋\n`+msg()+(mine?`\n\nمطلوب منك: ${mine}`:''),m.phone)}};
  $('#main').onchange=e=>{const r=e.target.dataset.r;if(r){S.members.find(x=>x.id===r).rsvp=e.target.value;save();rMembers()}}}
 // ---- GALLERY ----
@@ -225,8 +244,8 @@ async function rGallery(){$('#main').innerHTML=`<div class="card"><h2>معرض �
  $('#pa').onclick=()=>$('#pf').click();
  $('#pf').onchange=async e=>{let n=0;for(const f of e.target.files){try{const b=await shrink(f),id=uid(),path=S.room+'/'+id+'.jpg';const r=await fetch(SB+'/storage/v1/object/photos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg'},body:b});if(!r.ok)throw 0;S.photos.push({id,url:SB+'/storage/v1/object/public/photos/'+path,at:Date.now()});n++}catch{toast('فشل رفع صورة')}}if(n){save();toast('تم رفع '+n)}render()};
  gr.onclick=e=>{const i0=e.target.closest('img');if(!i0)return;let k=list.findIndex(p=>p.id===i0.dataset.id);const v=$('#viewer');
-  const show=()=>{const p=list[k];v.innerHTML=`<img src="${esc(p.url)}">${list.length>1?'<button class="nv" id="vp" style="right:8px">›</button><button class="nv" id="vn" style="left:8px">‹</button>':''}<div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button><button class="btn o" id="vd">حذف</button><button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
-  $('#vc').onclick=()=>v.className='';$('#vd').onclick=()=>{if(!confirm('تحذف الصورة من المعرض؟'))return;S.photos=S.photos.filter(x=>x.id!==p.id);save();v.className='';render()};
+  const show=()=>{const p=list[k];v.innerHTML=`<img src="${esc(p.url)}">${list.length>1?'<button class="nv" id="vp" style="right:8px">›</button><button class="nv" id="vn" style="left:8px">‹</button>':''}<div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button>${isAdm()?'<button class="btn o" id="vd">حذف</button>':''}<button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
+  $('#vc').onclick=()=>v.className='';if($('#vd'))$('#vd').onclick=()=>{if(!confirm('تحذف الصورة من المعرض؟'))return;S.photos=S.photos.filter(x=>x.id!==p.id);save();v.className='';render()};
   if($('#vp')){$('#vp').onclick=()=>{k=(k-1+list.length)%list.length;show()};$('#vn').onclick=()=>{k=(k+1)%list.length;show()}}
   $('#vs').onclick=async()=>{try{const b=await (await fetch(p.url)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}catch{toast('تعذر المشاركة')}}};show()}}
 // ---- MORE: costs + history + tips ----
@@ -237,12 +256,17 @@ function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),to
  <button class="btn full" id="cadd">إضافة مصروف</button>
  ${S.costs.map(c=>`<div class="item"><div class="t"><span>${esc(c.name)}</span><small>${esc((S.members.find(m=>m.id===c.who)||{}).name||'')}</small></div><b>${c.amt}</b><button class="x" data-d="${c.id}">✕</button></div>`).join('')}
  <p class="big">الإجمالي: ${tot.toFixed(2)} · على كل واحد: ${(tot/n).toFixed(2)}</p><p class="muted">القسمة على ${n} (الأعضاء اللي مش رافضين الحضور).</p></div>
- <div class="card"><h2>🕘 سجل التجمعات</h2>${S.history.length?S.history.map(h=>`<div class="item"><div class="t"><span>${esc(h.g.title||'خروجة')}</span><small>${esc(h.g.place||'')} ${h.g.date?fmtDate(h.g.date):''}</small></div></div>`).join(''):'<p class="muted">فاضي. التجمعات القديمة بتتحفظ هنا.</p>'}</div>
+ <div class="card"><h2>🗂 الخروجات السابقة</h2>${S.hist.length?[...S.hist].sort((a,b)=>b.at-a.at).map(x=>`<div class="item" data-h="${esc(x.id)}" style="cursor:pointer"><div class="t"><span>${esc(x.title||'خروجة')}</span><small>${esc(x.place||'')} ${x.date?esc(fmtDate(x.date)):''}</small></div><span>‹</span></div>`).join(''):'<p class="muted">فاضي. لما الأدمن يبدأ خروجة جديدة، القديمة بتتحفظ هنا.</p>'}</div>
+ <div class="card"><h2>${isAdm()?'👑 أنت الأدمن':'🔒 صلاحيات'}</h2>${isAdm()?'<p class="muted">انت بس اللي تعدل تفاصيل الخروجة والمكان، تضيف وتمسح الأعضاء، تمسح الصور، وتبدأ خروجة جديدة. الأعضاء يقدروا يردوا، يضيفوا صور، ويضيفوا وينفذوا مهام ومصاريف. لو غيرت موبايلك افتح لينك الأدمن ده عليه. متبعتوش لحد.</p><button class="btn o full" id="admlink">🔑 نسخ لينك الأدمن (سري)</button>':'<p class="muted">الأدمن بس هو اللي يعدل التفاصيل ويمسح الأعضاء والصور. انت تقدر ترد، تضيف صور، وتضيف وتنفذ مهام ومصاريف.</p>'}</div>
  <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>`;
+ if($('#admlink'))$('#admlink').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname+'#a='+S.room+'.'+S.adms[S.room]).then(()=>toast('تم النسخ. احفظه عندك بس'));
  $('#cadd').onclick=()=>{const a=+$('#ca').value;if(!a||!$('#cn').value.trim())return;S.costs.push({id:uid(),name:$('#cn').value.trim(),amt:a,who:$('#cw').value});save();rMore()};
- $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore()}}}
-joinHash();if(!S.joined){const D=[{"id": "m1", "name": "مهندس مومن بيه باشا", "phone": "", "rsvp": ""}, {"id": "m2", "name": "يسري خالصه", "phone": "", "rsvp": ""}, {"id": "m3", "name": "سامي سنس", "phone": "", "rsvp": ""}, {"id": "m4", "name": "شرف الامور طيبه", "phone": "", "rsvp": ""}, {"id": "m5", "name": "شريف زهايمر", "phone": "", "rsvp": ""}, {"id": "m6", "name": "يوسف كيف مات عاد", "phone": "", "rsvp": ""}, {"id": "m7", "name": "فاروق الفيشاوي", "phone": "", "rsvp": ""}, {"id": "m8", "name": "سلطان الغرام", "phone": "", "rsvp": ""}];let sd=JSON.parse(localStorage.getItem('tg_seedids')||'null');if(!sd)sd=localStorage.getItem('tg_seeded')?D.slice(0,7).map(x=>x.id):[];let ch=0;D.forEach(m=>{if(!sd.includes(m.id)){sd.push(m.id);if(!S.members.some(x=>x.id===m.id||x.name===m.name)){S.members.push(m)}ch=1}});if(ch){localStorage.setItem('tg_seedids',JSON.stringify(sd));save()}}
-ensureRoom();importHash();render();startSync();
+ $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore();return}
+  const q=e.target.closest('[data-h]');if(q){const x=S.hist.find(z=>z.id===q.dataset.h);if(!x)return;let s={};try{s=JSON.parse(x.d)}catch{}const v=$('#viewer'),L=(a,f)=>(a&&a.length)?a.map(f).join(''):'<p class="muted">مفيش</p>';
+   v.innerHTML=`<div class="card" style="width:100%;max-height:78vh;overflow:auto;margin:0"><h2>${esc(x.title)}</h2><p class="muted">${esc(x.place||'')} ${x.date?esc(fmtDate(x.date)):''}</p>
+   <b>👥 الحضور</b>${L((s.m||[]).filter(m=>m.r==='y'),m=>`<div class="res">${esc(m.n)}</div>`)}<b>🍖 المهام</b>${L(s.t,t=>`<div class="res">${t.d?'✅':'⬜'} ${esc(t.n)} ${t.w?'· '+esc(t.w):''}</div>`)}<b>💰 المصاريف</b>${L(s.c,c=>`<div class="res">${esc(c.n)}: ${esc(c.a)} ${c.w?'· '+esc(c.w):''}</div>`)}<b>📷 الصور</b><div class="grid">${(s.p||[]).map(u=>`<img loading="lazy" src="${esc(u)}">`).join('')||'<p class="muted">مفيش</p>'}</div></div><button class="btn o" id="vc">إغلاق</button>`;v.className='on';$('#vc').onclick=()=>v.className=''}}}
+joinHash();if(!S.joined){const D=[{"id": "m1", "name": "مهندس مومن بيه باشا", "phone": "", "rsvp": ""}, {"id": "m2", "name": "يسري خالصه", "phone": "", "rsvp": ""}, {"id": "m3", "name": "سامي سنس", "phone": "", "rsvp": ""}, {"id": "m4", "name": "شرف الامور طيبه", "phone": "", "rsvp": ""}, {"id": "m5", "name": "حليمو", "phone": "", "rsvp": ""}, {"id": "m6", "name": "يوسف كيف مات عاد", "phone": "", "rsvp": ""}, {"id": "m7", "name": "فاروق الفيشاوي", "phone": "", "rsvp": ""}, {"id": "m8", "name": "سلطان الغرام", "phone": "", "rsvp": ""}];let sd=JSON.parse(localStorage.getItem('tg_seedids')||'null');if(!sd)sd=localStorage.getItem('tg_seeded')?D.slice(0,7).map(x=>x.id):[];let ch=0;D.forEach(m=>{if(!sd.includes(m.id)){sd.push(m.id);if(!S.members.some(x=>x.id===m.id||x.name===m.name)){S.members.push(m)}ch=1}});if(ch){localStorage.setItem('tg_seedids',JSON.stringify(sd));save()}}
+ensureRoom();importHash();migrate();render();startSync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><canvas id="spk" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:550"></canvas>
 <script>(function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.getElementById('spk'),x=c.getContext('2d');let W,H,D=Math.min(devicePixelRatio||1,2),P=[],run=1;
