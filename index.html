@@ -34,13 +34,40 @@ button.btn.o{background:#fff;color:var(--red)}button.btn.s{padding:7px 11px;font
 #toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:999;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 .cd{display:flex;gap:8px;text-align:center}.cd div{flex:1;background:var(--red2);border-radius:12px;padding:8px 0}.cd b{display:block;font-size:22px}.cd span{font-size:11px}
 .res{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
-.leaflet-bar a{background:#fff!important;color:#1d5fe0!important;border-color:#c9d8f5!important}.leaflet-container{background:#fff}.leaflet-control-attribution{background:#fff!important;color:#8fa8d8!important}.leaflet-control-attribution a{color:#1d5fe0!important}#st{margin-inline-start:auto;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;background:var(--red2)}</style></head>
+.leaflet-bar a{background:#fff!important;color:#1d5fe0!important;border-color:#c9d8f5!important}.leaflet-container{background:#fff}.leaflet-control-attribution{background:#fff!important;color:#8fa8d8!important}.leaflet-control-attribution a{color:#1d5fe0!important}#st{margin-inline-start:auto;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;background:var(--red2)}
+/* 3D + polish */
+button.btn{box-shadow:0 4px 0 #123f9c,0 8px 14px rgba(29,95,224,.25);transition:transform .08s,box-shadow .08s}
+button.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123f9c,0 2px 5px rgba(29,95,224,.25)}
+button.btn.o{box-shadow:0 4px 0 var(--line),0 8px 14px rgba(29,95,224,.1)}button.btn.o:active{box-shadow:0 1px 0 var(--line)}
+.card{box-shadow:0 6px 18px rgba(29,95,224,.08)}
+nav button b{transition:transform .25s}nav button.on b{transform:translateY(-4px) scale(1.15);filter:drop-shadow(0 4px 3px rgba(29,95,224,.35))}
+.scene{perspective:700px;margin-bottom:16px}
+.hero{position:relative;border-radius:22px;padding:16px;color:#fff;background:linear-gradient(145deg,#3b82f6,#1d5fe0 55%,#123f9c);box-shadow:0 14px 28px rgba(18,63,156,.35),0 2px 0 #0d2f78;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;overflow:visible}
+.hero.mv{transition:none}
+.hero .row2{display:flex;gap:12px;align-items:center;transform:translateZ(30px)}
+.hero h2{color:#fff;font-size:21px;margin:0 0 4px}.hero .sub{opacity:.9;font-size:14px}
+.pin3d{width:84px;height:96px;flex:none;position:relative;transform-style:preserve-3d;animation:spin 7s linear infinite;transform:translateZ(50px)}
+.pin3d img{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;backface-visibility:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+@keyframes spin{from{transform:translateZ(50px) rotateY(-35deg)}50%{transform:translateZ(50px) rotateY(35deg)}to{transform:translateZ(50px) rotateY(-35deg)}}
+.hero .cd div{background:rgba(255,255,255,.18);color:#fff;transform:translateZ(18px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.hero .pill{background:rgba(255,255,255,.2);color:#fff}
+.stats{display:flex;gap:8px;margin-top:12px;transform:translateZ(22px)}.stats div{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:7px 4px;text-align:center;font-size:12px}.stats b{display:block;font-size:18px}
+.rsvp{display:flex;gap:8px;margin-top:12px;transform:translateZ(26px)}
+.rsvp button{flex:1;border:0;border-radius:12px;padding:10px 2px;font:inherit;font-weight:700;font-size:14px;background:#fff;color:#1d5fe0;box-shadow:0 4px 0 #b9cdf5}
+.rsvp button.on{background:#0d2f78;color:#fff;box-shadow:0 4px 0 #061a45}.rsvp button:active{transform:translateY(3px);box-shadow:none}
+.who{width:100%;margin-top:10px;background:#fff}.link{background:none;border:0;color:#fff;opacity:.85;font:inherit;font-size:12px;text-decoration:underline;margin-top:16px;padding:0;display:block}
+.bar{height:12px;background:var(--red2);border-radius:8px;overflow:hidden;margin:6px 0 4px;box-shadow:inset 0 2px 3px rgba(29,95,224,.2)}.bar i{display:block;height:100%;background:linear-gradient(#5b9bff,#1d5fe0);border-radius:8px;transition:width .4s}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:var(--red2);color:var(--red);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.av.y{background:var(--red);color:#fff;border-color:#123f9c;box-shadow:0 3px 0 #123f9c}.av.n{opacity:.45}.av.m{border-style:dashed;border-color:var(--red)}
+.nv{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:0;background:rgba(29,95,224,.9);color:#fff;font-size:26px;transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){.pin3d{animation:none}.hero{transition:none}}
+</style></head>
 <body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1><span id="st"></span></header>
 <main id="main"></main>
 <nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
 const $=(s,p=document)=>p.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],photos:[],history:[],room:'',joined:0,ph:{},meta:null};
+const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],photos:[],history:[],room:'',me:'',joined:0,ph:{},meta:null};
 let S=load(), tab=new URLSearchParams(location.search).get('tab')||'home', map=null, marker=null;
 function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('tg')||'{}'))}catch{return structuredClone(DEF)}}
 function persist(){localStorage.setItem('tg',JSON.stringify(S))}
@@ -87,7 +114,7 @@ function kick(){clearTimeout(kt);kt=setTimeout(tick,350)}
 function st(ok){const e=document.getElementById('st');if(e)e.textContent=ok?'● مباشر':'○ غير متصل'}
 const editing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function renderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
-function afterApply(ch){const rel={home:['g'],tasks:['tasks','members'],members:['members','tasks'],gallery:['photos'],more:['costs','members']}[tab]||[];if(rel.some(k=>ch.has(k))){if(editing())need=1;else renderKeep()}}
+function afterApply(ch){const rel={home:['g','members','tasks'],tasks:['tasks','members'],members:['members','tasks'],gallery:['photos'],more:['costs','members']}[tab]||[];if(rel.some(k=>ch.has(k))){if(editing())need=1;else renderKeep()}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(need&&!editing()){need=0;renderKeep()}},250));
 async function tick(){if(!S.room||busy)return;busy=1;try{const m=S.meta,sent=Object.assign({},m.pend),all=m.first;let doc;
   if(all||Object.keys(sent).length){doc=await rpc('put_g',{p_id:S.room,patch:patch(all)});m.first=0;Object.keys(sent).forEach(k=>{if(m.pend[k]===sent[k])delete m.pend[k]})}
@@ -115,12 +142,26 @@ const TABS=[['home','📍','التجمع'],['tasks','🍖','المهام'],['mem
 function nav(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}}}
 function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,members:rMembers,gallery:rGallery,more:rMore})[tab]();window.scrollTo(0,0)}
 // ---- HOME ----
-function rHome(){const g=S.g;$('#main').innerHTML=`
+function heroHTML(){const g=S.g,c=k=>S.members.filter(m=>m.rsvp===k).length,td=S.tasks.filter(t=>t.done).length,me=S.members.find(m=>m.id===S.me);
+ return `<div class="scene"><div class="hero" id="hero"><div class="row2"><div class="pin3d">${'<img src="icon-192.png" alt="" style="transform:translateZ(%spx)">'.replace('%s','0')}${[-6,-3,3,6].map(z=>`<img src="icon-192.png" alt="" style="transform:translateZ(${z}px);opacity:.9">`).join('')}</div>
+ <div style="flex:1;min-width:0"><h2>${esc(g.title||'تجمع الفريق')}</h2><div class="sub">${g.date?esc(fmtDate(g.date)):'الموعد لسه'}</div><div class="sub">${g.place?'📍 '+esc(g.place):''}</div><div class="sub" id="wx"></div></div></div>
+ <div id="cd" style="margin-top:12px"></div>
+ <div class="stats"><div><b>${c('y')}</b>جاي</div><div><b>${c('m')}</b>يمكن</div><div><b>${c('n')}</b>مش جاي</div><div><b>${td}/${S.tasks.length}</b>مهام</div></div>
+ ${me?`<div class="rsvp">${[['y','جاي ✅'],['m','يمكن 🤔'],['n','مش جاي ✕']].map(([k,l])=>`<button data-rs="${k}" class="${me.rsvp===k?'on':''}">${l}</button>`).join('')}</div><button class="link" id="notme">أنا مش ${esc(me.name)}</button>`
+ :`<select class="who" id="who"><option value="">أنت مين؟ اختار اسمك علشان تسجل ردك</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>`}</div></div>`}
+let wxK='',wxT='';async function weather(){const g=S.g,el=$('#wx');if(!el||g.lat==null||!g.date)return;const d=g.date.slice(0,10),k=g.lat+','+g.lng+d;if(wxK===k){el.textContent=wxT;return}
+ const dd=(new Date(d)-Date.now())/864e5;if(dd>15||dd<-1)return;try{const r=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lng}&daily=temperature_2m_max,precipitation_probability_max,weathercode&timezone=auto&start_date=${d}&end_date=${d}`)).json(),x=r.daily,c=x.weathercode[0],ic=c===0?'☀️':c<4?'⛅':c<50?'🌫️':c<70?'🌧️':c<80?'❄️':'⛈️';wxK=k;wxT=`${ic} ${Math.round(x.temperature_2m_max[0])}° · مطر ${x.precipitation_probability_max[0]??0}%`;const e=$('#wx');if(e)e.textContent=wxT}catch{}}
+function heroTilt(){const el=$('#hero');if(!el)return;const set=(x,y)=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((x-r.left)/r.width-.5)*16+'deg');el.style.setProperty('--rx',(-((y-r.top)/r.height-.5))*12+'deg')};
+ el.ontouchstart=el.onpointerdown=()=>el.classList.add('mv');el.ontouchmove=e=>set(e.touches[0].clientX,e.touches[0].clientY);el.onpointermove=e=>{if(e.pointerType==='mouse')set(e.clientX,e.clientY)};
+ const end=()=>{el.classList.remove('mv');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')};el.ontouchend=el.onpointerleave=end;
+ el.onclick=e=>{const b=e.target.closest('[data-rs]');if(b){const m=S.members.find(x=>x.id===S.me);m.rsvp=b.dataset.rs;save();render();return}if(e.target.id==='notme'){S.me='';persist();render()}};
+ const w=$('#who');if(w)w.onchange=()=>{if(w.value){S.me=w.value;persist();render()}}}
+function rHome(){const g=S.g;$('#main').innerHTML=heroHTML()+`
 <div class="card"><h2>تفاصيل التجمع</h2>
 <label>اسم الخروجة</label><input id="gt" value="${esc(g.title)}" placeholder="مثال: شوي الجمعة في البر">
 <label>التاريخ والوقت</label><input id="gd" type="datetime-local" value="${esc(g.date)}">
 <label>ملاحظات</label><input id="gn" value="${esc(g.notes)}" placeholder="مثال: الكل يجيب كرسي">
-<div id="cd" style="margin-top:12px"></div></div>
+</div>
 <div class="card"><h2>نقطة التجمع</h2>
 <div class="row"><input id="q" placeholder="ابحث عن مكان..." enterkeyhint="search"><button class="btn s fit" id="sq">بحث</button></div>
 <div id="res"></div><div id="map"></div>
@@ -131,7 +172,7 @@ function rHome(){const g=S.g;$('#main').innerHTML=`
 <button class="btn o full" id="cp">نسخ الرسالة</button><button class="btn o full" id="ics">📅 إضافة للتقويم (تذكير قبلها بساعة)</button></div>
 <button class="btn o full" id="new">+ تجمع جديد (يحفظ القديم في السجل)</button>`;
  ['gt:title','gd:date','gn:notes'].forEach(p=>{const[i,k]=p.split(':');$('#'+i).oninput=e=>{S.g[k]=e.target.value;save();cd()}});
- initMap();cd();
+ initMap();cd();heroTilt();weather();
  $('#sq').onclick=search;$('#q').onkeydown=e=>{if(e.key==='Enter')search()};
  $('#loc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>setPlace(p.coords.latitude,p.coords.longitude,'موقعي الحالي'),()=>toast('مفيش إذن للموقع')):toast('غير مدعوم');
  $('#gm').onclick=()=>window.open(gmaps(),'_blank');
@@ -158,7 +199,7 @@ function rTasks(){const opts=m=>'<option value="">بدون مسؤول</option>'+
  $('#main').innerHTML=`<div class="card"><h2>توزيع المهام</h2><div class="chips">${PRESET.map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join('')}</div>
  <div class="row"><input id="tn" placeholder="مهمة أخرى..."><button class="btn s fit" id="ta">إضافة</button></div>
  ${S.members.length?'':'<p class="muted">أضف الأعضاء الأول من تبويب الأعضاء لتوزيع المهام عليهم.</p>'}</div>
- <div class="card">${S.tasks.length?S.tasks.map(t=>`<div class="item ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" data-k="${t.id}">${t.done?'✓':''}</button><div class="t"><span>${esc(t.name)}</span></div>
+ ${S.tasks.length?`<div class="card"><h2>التقدم: ${S.tasks.filter(t=>t.done).length} من ${S.tasks.length}</h2><div class="bar"><i style="width:${Math.round(100*S.tasks.filter(t=>t.done).length/S.tasks.length)}%"></i></div>${S.tasks.some(t=>!t.who)?`<p class="muted">⚠️ ${S.tasks.filter(t=>!t.who).length} مهمة لسه من غير مسؤول</p>`:'<p class="muted">كل المهام ليها مسؤول 👌</p>'}</div>`:''}<div class="card">${S.tasks.length?S.tasks.map(t=>`<div class="item ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" data-k="${t.id}">${t.done?'✓':''}</button><div class="t"><span>${esc(t.name)}</span></div>
  <select style="width:120px;padding:6px" data-a="${t.id}">${opts(t.who)}</select><button class="x" data-d="${t.id}">✕</button></div>`).join(''):'<p class="muted">لسه مفيش مهام. اضغط على أي اقتراح فوق.</p>'}</div>`;
  const add=n=>{if(!n.trim())return;S.tasks.push({id:uid(),name:n.trim(),who:'',done:false});save();render()};
  $('#ta').onclick=()=>add($('#tn').value);$('#tn').onkeydown=e=>e.key==='Enter'&&add(e.target.value);
@@ -170,7 +211,7 @@ function rMembers(){const c=k=>S.members.filter(m=>m.rsvp===k).length;
  $('#main').innerHTML=`<div class="card"><h2>الأعضاء (${S.members.length})</h2><p class="muted">جاي: ${c('y')} · يمكن: ${c('m')} · مش جاي: ${c('n')}</p>
  <label>الاسم</label><input id="mn" placeholder="اسم العضو"><label>رقم واتساب (اختياري، بكود الدولة)</label><input id="mp" type="tel" placeholder="9715xxxxxxxx">
  <button class="btn full" id="ma">إضافة عضو</button></div>
- <div class="card">${S.members.length?S.members.map(m=>`<div class="item"><div class="t"><span style="font-weight:700">${esc(m.name)}</span><small>${esc(m.phone||'')} ${S.tasks.filter(t=>t.who===m.id).map(t=>'· '+esc(t.name)).join(' ')}</small></div>
+ <div class="card">${S.members.length?S.members.map(m=>`<div class="item"><span class="av ${m.rsvp}">${esc([...m.name.replace(/^(مهندس|م\.)\s+/,'')][0]||'?')}</span><div class="t"><span style="font-weight:700">${esc(m.name)}</span><small>${esc(m.phone||'')} ${S.tasks.filter(t=>t.who===m.id).map(t=>'· '+esc(t.name)).join(' ')}</small></div>
  <select style="width:105px;padding:6px" data-r="${m.id}">${Object.entries(RS).map(([k,v])=>`<option value="${k}" ${m.rsvp===k?'selected':''}>${v[0]}</option>`).join('')}</select>
  ${m.phone?`<button class="btn s fit" data-w="${m.id}">💬</button>`:''}<button class="x" data-d="${m.id}">✕</button></div>`).join(''):'<p class="muted">لسه مفيش أعضاء.</p>'}</div>`;
  $('#ma').onclick=()=>{const n=$('#mn').value.trim();if(!n)return;S.members.push({id:uid(),name:n,phone:$('#mp').value.trim(),rsvp:''});save();render()};
@@ -183,9 +224,11 @@ async function rGallery(){$('#main').innerHTML=`<div class="card"><h2>معرض �
  const list=[...S.photos].sort((a,b)=>b.at-a.at),gr=$('#gr');gr.innerHTML=list.map(p=>`<img loading="lazy" data-id="${esc(p.id)}" src="${esc(p.url)}">`).join('')||'<p class="muted">لسه مفيش صور.</p>';
  $('#pa').onclick=()=>$('#pf').click();
  $('#pf').onchange=async e=>{let n=0;for(const f of e.target.files){try{const b=await shrink(f),id=uid(),path=S.room+'/'+id+'.jpg';const r=await fetch(SB+'/storage/v1/object/photos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg'},body:b});if(!r.ok)throw 0;S.photos.push({id,url:SB+'/storage/v1/object/public/photos/'+path,at:Date.now()});n++}catch{toast('فشل رفع صورة')}}if(n){save();toast('تم رفع '+n)}render()};
- gr.onclick=e=>{const i=e.target.closest('img');if(!i)return;const v=$('#viewer');v.innerHTML=`<img src="${i.src}"><div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button><button class="btn o" id="vd">حذف</button><button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
-  $('#vc').onclick=()=>v.className='';$('#vd').onclick=()=>{S.photos=S.photos.filter(p=>p.id!==i.dataset.id);save();v.className='';render()};
-  $('#vs').onclick=async()=>{try{const b=await (await fetch(i.src)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}catch{toast('تعذر المشاركة')}}}}
+ gr.onclick=e=>{const i0=e.target.closest('img');if(!i0)return;let k=list.findIndex(p=>p.id===i0.dataset.id);const v=$('#viewer');
+  const show=()=>{const p=list[k];v.innerHTML=`<img src="${esc(p.url)}">${list.length>1?'<button class="nv" id="vp" style="right:8px">›</button><button class="nv" id="vn" style="left:8px">‹</button>':''}<div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button><button class="btn o" id="vd">حذف</button><button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
+  $('#vc').onclick=()=>v.className='';$('#vd').onclick=()=>{if(!confirm('تحذف الصورة من المعرض؟'))return;S.photos=S.photos.filter(x=>x.id!==p.id);save();v.className='';render()};
+  if($('#vp')){$('#vp').onclick=()=>{k=(k-1+list.length)%list.length;show()};$('#vn').onclick=()=>{k=(k+1)%list.length;show()}}
+  $('#vs').onclick=async()=>{try{const b=await (await fetch(p.url)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}catch{toast('تعذر المشاركة')}}};show()}}
 // ---- MORE: costs + history + tips ----
 function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),tot=S.costs.reduce((a,c)=>a+(+c.amt||0),0);
  $('#main').innerHTML=`<div class="card"><h2>💰 المصاريف وتقسيمها</h2>
