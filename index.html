@@ -1,8 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Team gathering</title><link rel="manifest" href="manifest.json">
+<title>اللمة الحلوة</title><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Team gathering"><meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="اللمة الحلوة"><meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>:root{--red:#1d5fe0;--red2:#e8f0ff;--line:#c9d8f5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -63,7 +63,7 @@ nav button b{transition:transform .25s}nav button.on b{transform:translateY(-4px
 .nv{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:0;background:rgba(29,95,224,.9);color:#fff;font-size:26px;transform:translateY(-50%)}
 @media (prefers-reduced-motion:reduce){.pin3d{animation:none}.hero{transition:none}}
 </style></head>
-<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1><span id="st"></span></header><div id="nw" style="padding:10px 14px 0"></div>
+<body><header><img src="icon-192.png" alt=""><h1>اللمة الحلوة</h1><span id="st"></span></header><div id="nw" style="padding:10px 14px 0"></div>
 <main id="main"></main>
 <nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
@@ -139,13 +139,13 @@ const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(14))).map(b=>
 function ensureRoom(){if(!S.room){S.room=genCode();S.adms[S.room]=genKey();S.meta.first=1;reconcile();persist()}else if(!S.joined&&!S.adms[S.room]){S.adms[S.room]=genKey();persist()}}
 function joinHash(){const m=location.hash.match(/^#g=([A-Za-z0-9]{10,40})$/),a=location.hash.match(/^#a=([a-z0-9]{10,40})\.([a-z0-9]{16,40})$/);if(!m&&!a)return;const code=m?m[1]:a[1];history.replaceState(null,'',location.pathname);
  if(a)S.adms[code]=a[2];if(code===S.room){persist();return}
- if(S.room&&(S.tasks.length||S.costs.length||S.g.title)&&!confirm('هتنضم لتجمع الفريق؟ البيانات اللي عندك على الموبايل ده هتتبدل ببيانات التجمع.'))return;
+ if(S.room&&(S.tasks.length||S.costs.length||S.g.title)&&!confirm('هتنضم للمة الحلوة؟ البيانات اللي عندك على الموبايل ده هتتبدل ببيانات التجمع.'))return;
  reconcile();S.members.forEach(x=>{if(x.phone)S.ph[x.id]=x.phone});
  S.room=code;S.joined=1;S.nsup=1;S.news=[];S.g=structuredClone(DEF.g);S.members=[];S.tasks=[];S.costs=[];S.photos=[];S.hist=[];S.meta=freshMeta();persist();toast(a?'تم استرجاع الأدمن 👑':'تم الانضمام للتجمع ✅')}
 // ---- helpers ----
 const gmaps=()=>S.g.lat!=null?`https://www.google.com/maps/search/?api=1&query=${S.g.lat},${S.g.lng}`:'';
 const fmtDate=d=>d?new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
-function msg(){const g=S.g;return `🔥 تجمع الفريق: ${g.title||'خروجة'}\n📅 ${fmtDate(g.date)||'الموعد لسه'}\n📍 ${g.place||'نقطة التجمع'}\n🗺️ ${gmaps()}\n${g.notes?'📝 '+g.notes+'\n':''}\nافتح التطبيق وشوف المهام وأكد حضورك:\n${shareLink()}`}
+function msg(){const g=S.g;return `🔥 اللمة الحلوة: ${g.title||'خروجة'}\n📅 ${fmtDate(g.date)||'الموعد لسه'}\n📍 ${g.place||'نقطة التجمع'}\n🗺️ ${gmaps()}\n${g.notes?'📝 '+g.notes+'\n':''}\nافتح التطبيق وشوف المهام وأكد حضورك:\n${shareLink()}`}
 const wa=(text,phone)=>window.open('https://wa.me/'+(phone?phone.replace(/\D/g,''):'')+'?text='+encodeURIComponent(text),'_blank');
 // ---- IndexedDB photos ----
 let dbp;const db=()=>dbp||(dbp=new Promise((r,j)=>{const q=indexedDB.open('tgp',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=j}));
@@ -159,7 +159,7 @@ function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,
 // ---- HOME ----
 function heroHTML(){const g=S.g,c=k=>S.members.filter(m=>m.rsvp===k).length,td=S.tasks.filter(t=>t.done).length,me=S.members.find(m=>m.id===S.me);
  return `<div class="scene"><div class="hero" id="hero"><div class="row2"><div class="pin3d">${'<img src="icon-192.png" alt="" style="transform:translateZ(%spx)">'.replace('%s','0')}${[-6,-3,3,6].map(z=>`<img src="icon-192.png" alt="" style="transform:translateZ(${z}px);opacity:.9">`).join('')}</div>
- <div style="flex:1;min-width:0"><h2>${esc(g.title||'تجمع الفريق')}</h2><div class="sub">${g.date?esc(fmtDate(g.date)):'الموعد لسه'}</div><div class="sub">${g.place?'📍 '+esc(g.place):''}</div><div class="sub" id="wx"></div></div></div>
+ <div style="flex:1;min-width:0"><h2>${esc(g.title||'اللمة الحلوة')}</h2><div class="sub">${g.date?esc(fmtDate(g.date)):'الموعد لسه'}</div><div class="sub">${g.place?'📍 '+esc(g.place):''}</div><div class="sub" id="wx"></div></div></div>
  <div id="cd" style="margin-top:12px"></div>
  <div class="stats"><div><b>${c('y')}</b>جاي</div><div><b>${c('m')}</b>يمكن</div><div><b>${c('n')}</b>مش جاي</div><div><b>${td}/${S.tasks.length}</b>مهام</div></div>
  ${me?`<div class="rsvp">${[['y','جاي ✅'],['m','يمكن 🤔'],['n','مش جاي ✕']].map(([k,l])=>`<button data-rs="${k}" class="${me.rsvp===k?'on':''}">${l}</button>`).join('')}</div><button class="link" id="notme">أنا مش ${esc(me.name)}</button>`
@@ -210,7 +210,7 @@ async function search(){const q=$('#q').value.trim();if(!q)return;$('#res').inne
  $('#res').innerHTML=r.length?r.map((x,i)=>`<div class="res" data-i="${i}">📍 ${esc(x.display_name)}</div>`).join(''):'<div class="res muted">مفيش نتائج</div>';
  $('#res').onclick=e=>{const d=e.target.closest('.res');if(!d||d.dataset.i==null)return;const x=r[d.dataset.i];setPlace(+x.lat,+x.lon,x.display_name.split(',').slice(0,2).join('،'))}}catch{$('#res').innerHTML='<div class="res">تعذر البحث، اضغط على الخريطة</div>'}}
 function ics(){const g=S.g;if(!g.date)return toast('حدد الموعد الأول');const d=new Date(g.date),z=x=>x.toISOString().replace(/[-:]|\.\d+/g,''),e=new Date(+d+3*36e5);
- const t=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TeamGathering//AR\r\nBEGIN:VEVENT\r\nUID:${uid()}@tg\r\nDTSTAMP:${z(new Date)}\r\nDTSTART:${z(d)}\r\nDTEND:${z(e)}\r\nSUMMARY:${(g.title||'تجمع الفريق').replace(/[,;\n]/g,' ')}\r\nLOCATION:${(g.place||'').replace(/[,;\n]/g,' ')}\r\nDESCRIPTION:${gmaps()}\r\nBEGIN:VALARM\r\nTRIGGER:-PT1H\r\nACTION:DISPLAY\r\nDESCRIPTION:تجمع الفريق\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+ const t=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TeamGathering//AR\r\nBEGIN:VEVENT\r\nUID:${uid()}@tg\r\nDTSTAMP:${z(new Date)}\r\nDTSTART:${z(d)}\r\nDTEND:${z(e)}\r\nSUMMARY:${(g.title||'اللمة الحلوة').replace(/[,;\n]/g,' ')}\r\nLOCATION:${(g.place||'').replace(/[,;\n]/g,' ')}\r\nDESCRIPTION:${gmaps()}\r\nBEGIN:VALARM\r\nTRIGGER:-PT1H\r\nACTION:DISPLAY\r\nDESCRIPTION:تجمع الفريق\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='gathering.ics';a.click()}
 // ---- TASKS ----
 const PRESET=['🥩 لحمة','🍗 فراخ','🥤 بلاستيكات','🔥 فحم','🍞 عيش','🥗 سلطة','🧊 تلج وميّه','🪑 كراسي'];
