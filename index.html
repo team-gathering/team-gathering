@@ -1,0 +1,155 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Team gathering</title><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Team gathering"><meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>:root{--red:#d61c28;--red2:#fde8ea;--line:#f0d4d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--red);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:500;background:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line)}
+header img{width:38px;height:38px;border-radius:9px}h1{margin:0;font-size:20px;letter-spacing:.3px}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:#e58a90;padding:8px 2px 7px;font-size:11px;font-family:inherit}
+nav button b{display:block;font-size:21px;font-weight:400;line-height:1.2}nav button.on{color:var(--red);font-weight:700}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;background:#fff}
+h2{margin:0 0 10px;font-size:17px}label{display:block;font-size:13px;margin:10px 0 4px;opacity:.85}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--red);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input::placeholder{color:#e9a3a8}input:focus,select:focus{border-color:var(--red)}
+button.btn{font:inherit;font-weight:700;border-radius:12px;border:1.5px solid var(--red);background:var(--red);color:#fff;padding:11px 14px;margin:6px 0 0}
+button.btn.o{background:#fff;color:var(--red)}button.btn.s{padding:7px 11px;font-size:13px;margin:0}button.btn.full{width:100%}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fit{flex:none}
+#map{height:240px;border-radius:14px;margin:8px 0;border:1.5px solid var(--line);z-index:1}
+.big{font-size:22px;font-weight:800}.muted{opacity:.7;font-size:13px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item .t{flex:1}.item .t small{display:block;opacity:.7}.item.done .t span{text-decoration:line-through;opacity:.5}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--red);background:#fff;color:#fff;font-size:15px;padding:0}.chk.on{background:var(--red)}
+.x{background:none;border:0;color:var(--red);font-size:20px;padding:4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chip{border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px}
+.pill{display:inline-block;background:var(--red2);border-radius:20px;padding:3px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+#viewer{display:none;position:fixed;inset:0;background:#fff;z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}#viewer.on{display:flex}
+#viewer img{max-width:100%;max-height:75vh;border-radius:12px}
+#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:999;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
+.cd{display:flex;gap:8px;text-align:center}.cd div{flex:1;background:var(--red2);border-radius:12px;padding:8px 0}.cd b{display:block;font-size:22px}.cd span{font-size:11px}
+.res{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+</style></head>
+<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1></header>
+<main id="main"></main>
+<nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
+const $=(s,p=document)=>p.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],history:[]};
+let S=load(), tab=new URLSearchParams(location.search).get('tab')||'home', map=null, marker=null;
+function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('tg')||'{}'))}catch{return structuredClone(DEF)}}
+function save(){localStorage.setItem('tg',JSON.stringify(S))}
+const uid=()=>Math.random().toString(36).slice(2,9);
+function toast(m){const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',2200)}
+// ---- shared link (state without photos) ----
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function shareLink(){const{g,members,tasks,costs}=S;return location.origin+location.pathname+'#d='+b64e({g,members,tasks,costs})}
+function importHash(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const d=b64d(m[1]);history.replaceState(null,'',location.pathname);
+ if(S.g.title||S.members.length){if(!confirm('وصلك تجمع جديد: '+(d.g.title||'')+'\nتستبدل التجمع الحالي بيه؟'))return;S.history.unshift({g:S.g,at:Date.now()})}
+ Object.assign(S,{g:d.g,members:d.members||[],tasks:d.tasks||[],costs:d.costs||[]});save();toast('تم استلام التجمع ✅')}catch(e){}}
+// ---- helpers ----
+const gmaps=()=>S.g.lat!=null?`https://www.google.com/maps/search/?api=1&query=${S.g.lat},${S.g.lng}`:'';
+const fmtDate=d=>d?new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
+function msg(){const g=S.g;return `🔥 تجمع الفريق: ${g.title||'خروجة'}\n📅 ${fmtDate(g.date)||'الموعد لسه'}\n📍 ${g.place||'نقطة التجمع'}\n🗺️ ${gmaps()}\n${g.notes?'📝 '+g.notes+'\n':''}\nافتح التطبيق وشوف المهام وأكد حضورك:\n${shareLink()}`}
+const wa=(text,phone)=>window.open('https://wa.me/'+(phone?phone.replace(/\D/g,''):'')+'?text='+encodeURIComponent(text),'_blank');
+// ---- IndexedDB photos ----
+let dbp;const db=()=>dbp||(dbp=new Promise((r,j)=>{const q=indexedDB.open('tgp',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=j}));
+const tx=async(m,f)=>{const d=await db();return new Promise((r,j)=>{const t=d.transaction('p',m),s=t.objectStore('p'),q=f(s);t.oncomplete=()=>r(q&&q.result);t.onerror=j})};
+const photos=()=>tx('readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>y.at-x.at));
+function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.82)};im.src=URL.createObjectURL(file)})}
+// ---- tabs ----
+const TABS=[['home','📍','التجمع'],['tasks','🍖','المهام'],['members','👥','الأعضاء'],['gallery','📷','الصور'],['more','✨','المزيد']];
+function nav(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}}}
+function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,members:rMembers,gallery:rGallery,more:rMore})[tab]();window.scrollTo(0,0)}
+// ---- HOME ----
+function rHome(){const g=S.g;$('#main').innerHTML=`
+<div class="card"><h2>تفاصيل التجمع</h2>
+<label>اسم الخروجة</label><input id="gt" value="${esc(g.title)}" placeholder="مثال: شوي الجمعة في البر">
+<label>التاريخ والوقت</label><input id="gd" type="datetime-local" value="${esc(g.date)}">
+<label>ملاحظات</label><input id="gn" value="${esc(g.notes)}" placeholder="مثال: الكل يجيب كرسي">
+<div id="cd" style="margin-top:12px"></div></div>
+<div class="card"><h2>نقطة التجمع</h2>
+<div class="row"><input id="q" placeholder="ابحث عن مكان..." enterkeyhint="search"><button class="btn s fit" id="sq">بحث</button></div>
+<div id="res"></div><div id="map"></div>
+<p class="muted" id="pl">${g.place?'📍 '+esc(g.place):'اضغط على الخريطة أو ابحث لتحديد نقطة التجمع'}</p>
+<div class="row"><button class="btn o s" id="loc">موقعي الحالي</button><button class="btn o s" id="gm" ${g.lat==null?'disabled':''}>فتح في Google Maps</button></div></div>
+<div class="card"><h2>إبلاغ الفريق</h2><p class="muted">يفتح واتساب برسالة فيها المكان (رابط Google Maps) والموعد ولينك التطبيق. ابعتها لجروب الفريق، ولما حد يفتح اللينك المهام والأعضاء بتوصله.</p>
+<button class="btn full" id="send">📲 ابعت للجروب على واتساب</button>
+<button class="btn o full" id="cp">نسخ الرسالة</button><button class="btn o full" id="ics">📅 إضافة للتقويم (تذكير قبلها بساعة)</button></div>
+<button class="btn o full" id="new">+ تجمع جديد (يحفظ القديم في السجل)</button>`;
+ ['gt:title','gd:date','gn:notes'].forEach(p=>{const[i,k]=p.split(':');$('#'+i).oninput=e=>{S.g[k]=e.target.value;save();cd()}});
+ initMap();cd();
+ $('#sq').onclick=search;$('#q').onkeydown=e=>{if(e.key==='Enter')search()};
+ $('#loc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>setPlace(p.coords.latitude,p.coords.longitude,'موقعي الحالي'),()=>toast('مفيش إذن للموقع')):toast('غير مدعوم');
+ $('#gm').onclick=()=>window.open(gmaps(),'_blank');
+ $('#send').onclick=()=>{if(S.g.lat==null)return toast('حدد نقطة التجمع الأول');wa(msg())};
+ $('#cp').onclick=()=>navigator.clipboard.writeText(msg()).then(()=>toast('تم النسخ'));
+ $('#ics').onclick=ics;
+ $('#new').onclick=()=>{if(confirm('تبدأ تجمع جديد؟ القديم هيتحفظ في السجل.')){S.history.unshift({g:S.g,members:S.members,tasks:S.tasks,costs:S.costs,at:Date.now()});S.history=S.history.slice(0,20);S.g=structuredClone(DEF.g);S.tasks=[];S.costs=[];S.members.forEach(m=>m.rsvp='');save();render()}}}
+let cdT;function cd(){clearInterval(cdT);const el=$('#cd');if(!el)return;const f=()=>{if(!$('#cd'))return clearInterval(cdT);const t=S.g.date?new Date(S.g.date)-Date.now():NaN;if(isNaN(t))return el.innerHTML='';if(t<0)return el.innerHTML='<span class="pill">التجمع بدأ أو خلص</span>';const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60;el.innerHTML=`<div class="cd"><div><b>${d}</b><span>يوم</span></div><div><b>${h}</b><span>ساعة</span></div><div><b>${m}</b><span>دقيقة</span></div></div>`};f();cdT=setInterval(f,30000)}
+function initMap(){const c=S.g.lat!=null?[S.g.lat,S.g.lng]:[24.4539,54.3773];map=L.map('map',{zoomControl:true}).setView(c,S.g.lat!=null?15:10);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ L.Icon.Default.imagePath='https://unpkg.com/leaflet@1.9.4/dist/images/';if(S.g.lat!=null)marker=L.marker(c).addTo(map);
+ map.on('click',e=>setPlace(e.latlng.lat,e.latlng.lng,'نقطة على الخريطة'));setTimeout(()=>map&&map.invalidateSize(),200)}
+function setPlace(lat,lng,name){S.g.lat=+lat.toFixed(6);S.g.lng=+lng.toFixed(6);S.g.place=name;save();if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],Math.max(map.getZoom(),15));$('#pl').textContent='📍 '+name;$('#gm').disabled=false;$('#res').innerHTML=''}
+async function search(){const q=$('#q').value.trim();if(!q)return;$('#res').innerHTML='<div class="res muted">جاري البحث...</div>';
+ try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ar&q='+encodeURIComponent(q))).json();
+ $('#res').innerHTML=r.length?r.map((x,i)=>`<div class="res" data-i="${i}">📍 ${esc(x.display_name)}</div>`).join(''):'<div class="res muted">مفيش نتائج</div>';
+ $('#res').onclick=e=>{const d=e.target.closest('.res');if(!d||d.dataset.i==null)return;const x=r[d.dataset.i];setPlace(+x.lat,+x.lon,x.display_name.split(',').slice(0,2).join('،'))}}catch{$('#res').innerHTML='<div class="res">تعذر البحث، اضغط على الخريطة</div>'}}
+function ics(){const g=S.g;if(!g.date)return toast('حدد الموعد الأول');const d=new Date(g.date),z=x=>x.toISOString().replace(/[-:]|\.\d+/g,''),e=new Date(+d+3*36e5);
+ const t=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TeamGathering//AR\r\nBEGIN:VEVENT\r\nUID:${uid()}@tg\r\nDTSTAMP:${z(new Date)}\r\nDTSTART:${z(d)}\r\nDTEND:${z(e)}\r\nSUMMARY:${(g.title||'تجمع الفريق').replace(/[,;\n]/g,' ')}\r\nLOCATION:${(g.place||'').replace(/[,;\n]/g,' ')}\r\nDESCRIPTION:${gmaps()}\r\nBEGIN:VALARM\r\nTRIGGER:-PT1H\r\nACTION:DISPLAY\r\nDESCRIPTION:تجمع الفريق\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='gathering.ics';a.click()}
+// ---- TASKS ----
+const PRESET=['🥩 لحمة','🍗 فراخ','🥤 بلاستيكات','🔥 فحم','🍞 عيش','🥗 سلطة','🧊 تلج وميّه','🪑 كراسي'];
+function rTasks(){const opts=m=>'<option value="">بدون مسؤول</option>'+S.members.map(x=>`<option value="${x.id}" ${m===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
+ $('#main').innerHTML=`<div class="card"><h2>توزيع المهام</h2><div class="chips">${PRESET.map(p=>`<button class="chip" data-p="${p}">${p}</button>`).join('')}</div>
+ <div class="row"><input id="tn" placeholder="مهمة أخرى..."><button class="btn s fit" id="ta">إضافة</button></div>
+ ${S.members.length?'':'<p class="muted">أضف الأعضاء الأول من تبويب الأعضاء لتوزيع المهام عليهم.</p>'}</div>
+ <div class="card">${S.tasks.length?S.tasks.map(t=>`<div class="item ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" data-k="${t.id}">${t.done?'✓':''}</button><div class="t"><span>${esc(t.name)}</span></div>
+ <select style="width:120px;padding:6px" data-a="${t.id}">${opts(t.who)}</select><button class="x" data-d="${t.id}">✕</button></div>`).join(''):'<p class="muted">لسه مفيش مهام. اضغط على أي اقتراح فوق.</p>'}</div>`;
+ const add=n=>{if(!n.trim())return;S.tasks.push({id:uid(),name:n.trim(),who:'',done:false});save();render()};
+ $('#ta').onclick=()=>add($('#tn').value);$('#tn').onkeydown=e=>e.key==='Enter'&&add(e.target.value);
+ $('#main').onclick=e=>{const p=e.target.closest('[data-p]');if(p)return add(p.dataset.p);const k=e.target.closest('[data-k]');if(k){const t=S.tasks.find(x=>x.id===k.dataset.k);t.done=!t.done;save();return render()}const d=e.target.closest('[data-d]');if(d){S.tasks=S.tasks.filter(x=>x.id!==d.dataset.d);save();render()}};
+ $('#main').onchange=e=>{const a=e.target.dataset.a;if(a){S.tasks.find(x=>x.id===a).who=e.target.value;save()}}}
+// ---- MEMBERS ----
+const RS={'':['لسه','#fde8ea'],y:['جاي ✅','#fde8ea'],n:['مش جاي ✕','#fde8ea'],m:['يمكن 🤔','#fde8ea']};
+function rMembers(){const c=k=>S.members.filter(m=>m.rsvp===k).length;
+ $('#main').innerHTML=`<div class="card"><h2>الأعضاء (${S.members.length})</h2><p class="muted">جاي: ${c('y')} · يمكن: ${c('m')} · مش جاي: ${c('n')}</p>
+ <label>الاسم</label><input id="mn" placeholder="اسم العضو"><label>رقم واتساب (اختياري، بكود الدولة)</label><input id="mp" type="tel" placeholder="9715xxxxxxxx">
+ <button class="btn full" id="ma">إضافة عضو</button></div>
+ <div class="card">${S.members.length?S.members.map(m=>`<div class="item"><div class="t"><span style="font-weight:700">${esc(m.name)}</span><small>${esc(m.phone||'')} ${S.tasks.filter(t=>t.who===m.id).map(t=>'· '+esc(t.name)).join(' ')}</small></div>
+ <select style="width:105px;padding:6px" data-r="${m.id}">${Object.entries(RS).map(([k,v])=>`<option value="${k}" ${m.rsvp===k?'selected':''}>${v[0]}</option>`).join('')}</select>
+ ${m.phone?`<button class="btn s fit" data-w="${m.id}">💬</button>`:''}<button class="x" data-d="${m.id}">✕</button></div>`).join(''):'<p class="muted">لسه مفيش أعضاء.</p>'}</div>`;
+ $('#ma').onclick=()=>{const n=$('#mn').value.trim();if(!n)return;S.members.push({id:uid(),name:n,phone:$('#mp').value.trim(),rsvp:''});save();render()};
+ $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.members=S.members.filter(x=>x.id!==d.dataset.d);S.tasks.forEach(t=>{if(t.who===d.dataset.d)t.who=''});save();return render()}
+  const w=e.target.closest('[data-w]');if(w){const m=S.members.find(x=>x.id===w.dataset.w),mine=S.tasks.filter(t=>t.who===m.id).map(t=>t.name).join('، ');if(S.g.lat==null)return toast('حدد نقطة التجمع الأول');wa(`أهلاً ${m.name} 👋\n`+msg()+(mine?`\n\nمطلوب منك: ${mine}`:''),m.phone)}};
+ $('#main').onchange=e=>{const r=e.target.dataset.r;if(r){S.members.find(x=>x.id===r).rsvp=e.target.value;save();rMembers()}}}
+// ---- GALLERY ----
+async function rGallery(){$('#main').innerHTML=`<div class="card"><h2>معرض الصور</h2><input id="pf" type="file" accept="image/*" multiple hidden>
+ <button class="btn full" id="pa">📷 إضافة صور</button><p class="muted">الصور محفوظة على جهازك. الصور بتتصغّر تلقائياً.</p><div class="grid" id="gr"></div></div>`;
+ const list=await photos();const gr=$('#gr');gr.innerHTML=list.map(p=>`<img data-id="${p.id}" src="${URL.createObjectURL(p.b)}">`).join('')||'<p class="muted">لسه مفيش صور.</p>';
+ $('#pa').onclick=()=>$('#pf').click();$('#pf').onchange=async e=>{for(const f of e.target.files){const b=await shrink(f);await tx('readwrite',s=>s.put({id:uid(),at:Date.now(),b}))}rGallery()};
+ gr.onclick=e=>{const i=e.target.closest('img');if(!i)return;const v=$('#viewer');v.innerHTML=`<img src="${i.src}"><div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button><button class="btn o" id="vd">حذف</button><button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
+  $('#vc').onclick=()=>v.className='';$('#vd').onclick=async()=>{await tx('readwrite',s=>s.delete(i.dataset.id));v.className='';rGallery()};
+  $('#vs').onclick=async()=>{const b=await (await fetch(i.src)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}}}
+// ---- MORE: costs + history + tips ----
+function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),tot=S.costs.reduce((a,c)=>a+(+c.amt||0),0);
+ $('#main').innerHTML=`<div class="card"><h2>💰 المصاريف وتقسيمها</h2>
+ <div class="row"><input id="cn" placeholder="البند (لحمة...)"><input id="ca" type="number" inputmode="decimal" placeholder="المبلغ"></div>
+ <select id="cw" style="margin-top:8px"><option value="">مين دفع؟</option>${S.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>
+ <button class="btn full" id="cadd">إضافة مصروف</button>
+ ${S.costs.map(c=>`<div class="item"><div class="t"><span>${esc(c.name)}</span><small>${esc((S.members.find(m=>m.id===c.who)||{}).name||'')}</small></div><b>${c.amt}</b><button class="x" data-d="${c.id}">✕</button></div>`).join('')}
+ <p class="big">الإجمالي: ${tot.toFixed(2)} · على كل واحد: ${(tot/n).toFixed(2)}</p><p class="muted">القسمة على ${n} (الأعضاء اللي مش رافضين الحضور).</p></div>
+ <div class="card"><h2>🕘 سجل التجمعات</h2>${S.history.length?S.history.map(h=>`<div class="item"><div class="t"><span>${esc(h.g.title||'خروجة')}</span><small>${esc(h.g.place||'')} ${h.g.date?fmtDate(h.g.date):''}</small></div></div>`).join(''):'<p class="muted">فاضي. التجمعات القديمة بتتحفظ هنا.</p>'}</div>
+ <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>`;
+ $('#cadd').onclick=()=>{const a=+$('#ca').value;if(!a||!$('#cn').value.trim())return;S.costs.push({id:uid(),name:$('#cn').value.trim(),amt:a,who:$('#cw').value});save();rMore()};
+ $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore()}}}
+importHash();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
