@@ -2,57 +2,104 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Team gathering</title><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Team gathering"><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Team gathering"><meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>:root{--red:#ff2a36;--red2:#2a0a0d;--line:#5a1218}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>:root{--red:#1d5fe0;--red2:#e8f0ff;--line:#c9d8f5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#000;color:var(--red);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
-header{position:sticky;top:0;z-index:500;background:#000;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line)}
+html,body{margin:0;background:#fff;color:var(--red);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:500;background:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line)}
 header img{width:38px;height:38px;border-radius:9px}h1{margin:0;font-size:20px;letter-spacing:.3px}
 main{padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#000;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:#8a2a30;padding:8px 2px 7px;font-size:11px;font-family:inherit}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:#8fa8d8;padding:8px 2px 7px;font-size:11px;font-family:inherit}
 nav button b{display:block;font-size:21px;font-weight:400;line-height:1.2}nav button.on{color:var(--red);font-weight:700}
-.card{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;background:#000}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;background:#fff}
 h2{margin:0 0 10px;font-size:17px}label{display:block;font-size:13px;margin:10px 0 4px;opacity:.85}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--red);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#000;outline:none}
-input::placeholder{color:#8a2a30}input:focus,select:focus{border-color:var(--red)}
-button.btn{font:inherit;font-weight:700;border-radius:12px;border:1.5px solid var(--red);background:var(--red);color:#000;padding:11px 14px;margin:6px 0 0}
-button.btn.o{background:#000;color:var(--red)}button.btn.s{padding:7px 11px;font-size:13px;margin:0}button.btn.full{width:100%}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--red);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input::placeholder{color:#8fa8d8}input:focus,select:focus{border-color:var(--red)}
+button.btn{font:inherit;font-weight:700;border-radius:12px;border:1.5px solid var(--red);background:var(--red);color:#fff;padding:11px 14px;margin:6px 0 0}
+button.btn.o{background:#fff;color:var(--red)}button.btn.s{padding:7px 11px;font-size:13px;margin:0}button.btn.full{width:100%}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fit{flex:none}
 #map{height:240px;border-radius:14px;margin:8px 0;border:1.5px solid var(--line);z-index:1}
 .big{font-size:22px;font-weight:800}.muted{opacity:.7;font-size:13px}
 .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
 .item .t{flex:1}.item .t small{display:block;opacity:.7}.item.done .t span{text-decoration:line-through;opacity:.5}
-.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--red);background:#000;color:#000;font-size:15px;padding:0}.chk.on{background:var(--red)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--red);background:#fff;color:#fff;font-size:15px;padding:0}.chk.on{background:var(--red)}
 .x{background:none;border:0;color:var(--red);font-size:20px;padding:4px 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chip{border:1.5px solid var(--red);color:var(--red);background:#000;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chip{border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px}
 .pill{display:inline-block;background:var(--red2);border-radius:20px;padding:3px 10px;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-#viewer{display:none;position:fixed;inset:0;background:#000;z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}#viewer.on{display:flex}
+#viewer{display:none;position:fixed;inset:0;background:#fff;z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}#viewer.on{display:flex}
 #viewer img{max-width:100%;max-height:75vh;border-radius:12px}
-#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--red);color:#000;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:999;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
+#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:999;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 .cd{display:flex;gap:8px;text-align:center}.cd div{flex:1;background:var(--red2);border-radius:12px;padding:8px 0}.cd b{display:block;font-size:22px}.cd span{font-size:11px}
 .res{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.95)}.leaflet-marker-icon{filter:hue-rotate(150deg) saturate(3)}.leaflet-bar a{background:#000!important;color:#ff2a36!important;border-color:#5a1218!important}.leaflet-container{background:#000}.leaflet-control-attribution{background:#000!important;color:#8a2a30!important}.leaflet-control-attribution a{color:#ff2a36!important}</style></head>
-<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1></header>
+.leaflet-bar a{background:#fff!important;color:#1d5fe0!important;border-color:#c9d8f5!important}.leaflet-container{background:#fff}.leaflet-control-attribution{background:#fff!important;color:#8fa8d8!important}.leaflet-control-attribution a{color:#1d5fe0!important}#st{margin-inline-start:auto;font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 9px;background:var(--red2)}</style></head>
+<body><header><img src="icon-192.png" alt=""><h1>Team gathering</h1><span id="st"></span></header>
 <main id="main"></main>
 <nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
 const $=(s,p=document)=>p.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],history:[]};
+const DEF={g:{title:'',date:'',place:'',lat:null,lng:null,notes:''},members:[],tasks:[],costs:[],photos:[],history:[],room:'',joined:0,ph:{},meta:null};
 let S=load(), tab=new URLSearchParams(location.search).get('tab')||'home', map=null, marker=null;
 function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('tg')||'{}'))}catch{return structuredClone(DEF)}}
-function save(){localStorage.setItem('tg',JSON.stringify(S))}
+function persist(){localStorage.setItem('tg',JSON.stringify(S))}
+function save(){reconcile();persist();kick()}
 const uid=()=>Math.random().toString(36).slice(2,9);
 function toast(m){const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',2200)}
 // ---- shared link (state without photos) ----
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function shareLink(){const{g,tasks,costs}=S;const members=S.members.map(m=>({id:m.id,name:m.name,rsvp:m.rsvp}));return location.origin+location.pathname+'#d='+b64e({g,members,tasks,costs})}
+function shareLink(){return location.origin+location.pathname+'#g='+S.room}
 function importHash(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const d=b64d(m[1]);history.replaceState(null,'',location.pathname);
  if(S.g.title||S.members.length){if(!confirm('وصلك تجمع جديد: '+(d.g.title||'')+'\nتستبدل التجمع الحالي بيه؟'))return;S.history.unshift({g:S.g,at:Date.now()})}
  const oldM=S.members;Object.assign(S,{g:d.g,members:(d.members||[]).map(m=>({id:m.id,name:m.name,rsvp:m.rsvp||'',phone:((oldM.find(o=>o.id===m.id)||{}).phone)||''})),tasks:d.tasks||[],costs:d.costs||[]});save();toast('تم استلام التجمع ✅')}catch(e){}}
+
+// ---- live sync (Supabase RPC, no phone numbers ever leave the device) ----
+const SB='https://sccsitmzizotszztwgdz.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjY3NpdG16aXpvdHN6enR3Z2R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzcwNzUsImV4cCI6MjExMjIxMzA3NX0.zEQSAtq-TyXr4U51cnruw4XhYu7ULVHORKqWW2V_D6I';
+const CATS=['members','tasks','costs','photos'];
+const F={members:['id','name','rsvp','o'],tasks:['id','name','who','done','o'],costs:['id','name','amt','who','o'],photos:['id','url','at']};
+const GF=['title','date','place','lat','lng','notes'];
+const DEFO={m1:1,m2:2,m3:3,m4:4,m5:5,m6:6,m7:7,m8:8};
+const pick=(o,fs)=>Object.fromEntries(fs.map(f=>[f,o[f]===undefined?'':o[f]]));
+const pickG=o=>Object.fromEntries(GF.map(f=>[f,o[f]===undefined?null:o[f]]));
+function freshMeta(){const e=()=>({members:{},tasks:{},costs:{},photos:{}});return{t:e(),h:e(),dead:e(),pend:{},gt:0,gh:JSON.stringify(pickG(DEF.g)),first:0}}
+if(!S.meta){S.meta=freshMeta();S.meta.gh=''}
+S.ph=S.ph||{};S.photos=S.photos||[];
+function reconcile(){const m=S.meta,now=Date.now();
+ CATS.forEach(c=>{const seen={};S[c].forEach(e=>{seen[e.id]=1;if(F[c].includes('o')&&e.o==null)e.o=DEFO[e.id]||(now+Math.random());if(c==='members'&&e.phone)S.ph[e.id]=e.phone;
+   const h=JSON.stringify(pick(e,F[c]));if(m.h[c][e.id]!==h){m.h[c][e.id]=h;m.t[c][e.id]=now;delete m.dead[c][e.id];m.pend[c+e.id]=now}});
+  Object.keys(m.h[c]).forEach(id=>{if(!seen[id]){delete m.h[c][id];m.t[c][id]=now;m.dead[c][id]=1;m.pend[c+id]=now}})});
+ const gh=JSON.stringify(pickG(S.g));if(m.gh!==gh){m.gh=gh;m.gt=now;m.pend.g=now}}
+function patch(all){const m=S.meta,p={};
+ CATS.forEach(c=>{p[c]={};S[c].forEach(e=>{if(all||m.pend[c+e.id])p[c][e.id]=Object.assign(pick(e,F[c]),{_t:m.t[c][e.id]})});Object.keys(m.dead[c]).forEach(id=>{if(all||m.pend[c+id])p[c][id]={_d:1,_t:m.t[c][id]}})});
+ p.g=Object.assign(pickG(S.g),{_t:m.gt});return p}
+function apply(doc){const ch=new Set();if(!doc)return ch;const m=S.meta;
+ CATS.forEach(c=>{const R=doc[c]||{};Object.keys(R).forEach(id=>{const r=R[id],lt=m.t[c][id]||0;if((r._t||0)<=lt)return;m.t[c][id]=r._t;ch.add(c);
+   if(r._d){S[c]=S[c].filter(e=>e.id!==id);delete m.h[c][id];m.dead[c][id]=1;delete m.pend[c+id]}
+   else{delete m.dead[c][id];delete m.pend[c+id];let e=S[c].find(x=>x.id===id);const f=pick(r,F[c]);if(e)Object.assign(e,f);else{e=Object.assign({},f,c==='members'?{phone:S.ph[id]||''}:{});S[c].push(e)}m.h[c][id]=JSON.stringify(pick(e,F[c]))}})
+  if(F[c].includes('o'))S[c].sort((a,b)=>(a.o||0)-(b.o||0))});
+ if(doc.g&&(doc.g._t||0)>m.gt){Object.assign(S.g,pickG(doc.g));m.gt=doc.g._t;m.gh=JSON.stringify(pickG(S.g));delete m.pend.g;ch.add('g')}
+ return ch}
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
+let busy=0,kt,need=0;
+function kick(){clearTimeout(kt);kt=setTimeout(tick,350)}
+function st(ok){const e=document.getElementById('st');if(e)e.textContent=ok?'● مباشر':'○ غير متصل'}
+const editing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+function renderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function afterApply(ch){const rel={home:['g'],tasks:['tasks','members'],members:['members','tasks'],gallery:['photos'],more:['costs','members']}[tab]||[];if(rel.some(k=>ch.has(k))){if(editing())need=1;else renderKeep()}}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(need&&!editing()){need=0;renderKeep()}},250));
+async function tick(){if(!S.room||busy)return;busy=1;try{const m=S.meta,sent=Object.assign({},m.pend),all=m.first;let doc;
+  if(all||Object.keys(sent).length){doc=await rpc('put_g',{p_id:S.room,patch:patch(all)});m.first=0;Object.keys(sent).forEach(k=>{if(m.pend[k]===sent[k])delete m.pend[k]})}
+  else doc=await rpc('get_g',{p_id:S.room});
+  const ch=apply(doc);persist();if(ch.size)afterApply(ch);st(1)}catch(e){st(0)}busy=0}
+function startSync(){setInterval(()=>{if(document.visibilityState==='visible')tick()},4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});addEventListener('online',tick);tick()}
+const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(14))).map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+function ensureRoom(){if(!S.room){S.room=genCode();S.meta.first=1;reconcile();persist()}}
+function joinHash(){const m=location.hash.match(/^#g=([A-Za-z0-9]{10,40})$/);if(!m)return;const code=m[1];history.replaceState(null,'',location.pathname);if(code===S.room)return;
+ if(S.room&&(S.tasks.length||S.costs.length||S.g.title)&&!confirm('هتنضم لتجمع الفريق؟ البيانات اللي عندك على الموبايل ده هتتبدل ببيانات التجمع.'))return;
+ reconcile();S.members.forEach(x=>{if(x.phone)S.ph[x.id]=x.phone});
+ S.room=code;S.joined=1;S.g=structuredClone(DEF.g);S.members=[];S.tasks=[];S.costs=[];S.photos=[];S.meta=freshMeta();persist();toast('تم الانضمام للتجمع ✅')}
 // ---- helpers ----
 const gmaps=()=>S.g.lat!=null?`https://www.google.com/maps/search/?api=1&query=${S.g.lat},${S.g.lng}`:'';
 const fmtDate=d=>d?new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
@@ -132,12 +179,13 @@ function rMembers(){const c=k=>S.members.filter(m=>m.rsvp===k).length;
  $('#main').onchange=e=>{const r=e.target.dataset.r;if(r){S.members.find(x=>x.id===r).rsvp=e.target.value;save();rMembers()}}}
 // ---- GALLERY ----
 async function rGallery(){$('#main').innerHTML=`<div class="card"><h2>معرض الصور</h2><input id="pf" type="file" accept="image/*" multiple hidden>
- <button class="btn full" id="pa">📷 إضافة صور</button><p class="muted">الصور محفوظة على جهازك. الصور بتتصغّر تلقائياً.</p><div class="grid" id="gr"></div></div>`;
- const list=await photos();const gr=$('#gr');gr.innerHTML=list.map(p=>`<img data-id="${p.id}" src="${URL.createObjectURL(p.b)}">`).join('')||'<p class="muted">لسه مفيش صور.</p>';
- $('#pa').onclick=()=>$('#pf').click();$('#pf').onchange=async e=>{for(const f of e.target.files){const b=await shrink(f);await tx('readwrite',s=>s.put({id:uid(),at:Date.now(),b}))}rGallery()};
+ <button class="btn full" id="pa">📷 إضافة صور</button><p class="muted">الصور بتظهر عند كل الفريق مباشرة. بتتصغّر تلقائياً.</p><div class="grid" id="gr"></div></div>`;
+ const list=[...S.photos].sort((a,b)=>b.at-a.at),gr=$('#gr');gr.innerHTML=list.map(p=>`<img loading="lazy" data-id="${esc(p.id)}" src="${esc(p.url)}">`).join('')||'<p class="muted">لسه مفيش صور.</p>';
+ $('#pa').onclick=()=>$('#pf').click();
+ $('#pf').onchange=async e=>{let n=0;for(const f of e.target.files){try{const b=await shrink(f),id=uid(),path=S.room+'/'+id+'.jpg';const r=await fetch(SB+'/storage/v1/object/photos/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg'},body:b});if(!r.ok)throw 0;S.photos.push({id,url:SB+'/storage/v1/object/public/photos/'+path,at:Date.now()});n++}catch{toast('فشل رفع صورة')}}if(n){save();toast('تم رفع '+n)}render()};
  gr.onclick=e=>{const i=e.target.closest('img');if(!i)return;const v=$('#viewer');v.innerHTML=`<img src="${i.src}"><div class="row" style="flex:none;width:100%"><button class="btn" id="vs">مشاركة</button><button class="btn o" id="vd">حذف</button><button class="btn o" id="vc">إغلاق</button></div>`;v.className='on';
-  $('#vc').onclick=()=>v.className='';$('#vd').onclick=async()=>{await tx('readwrite',s=>s.delete(i.dataset.id));v.className='';rGallery()};
-  $('#vs').onclick=async()=>{const b=await (await fetch(i.src)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}}}
+  $('#vc').onclick=()=>v.className='';$('#vd').onclick=()=>{S.photos=S.photos.filter(p=>p.id!==i.dataset.id);save();v.className='';render()};
+  $('#vs').onclick=async()=>{try{const b=await (await fetch(i.src)).blob(),f=new File([b],'photo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast('المشاركة غير مدعومة')}catch{toast('تعذر المشاركة')}}}}
 // ---- MORE: costs + history + tips ----
 function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),tot=S.costs.reduce((a,c)=>a+(+c.amt||0),0);
  $('#main').innerHTML=`<div class="card"><h2>💰 المصاريف وتقسيمها</h2>
@@ -150,7 +198,7 @@ function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),to
  <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>`;
  $('#cadd').onclick=()=>{const a=+$('#ca').value;if(!a||!$('#cn').value.trim())return;S.costs.push({id:uid(),name:$('#cn').value.trim(),amt:a,who:$('#cw').value});save();rMore()};
  $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore()}}}
-{const D=[{"id": "m1", "name": "مهندس مومن بيه باشا", "phone": "", "rsvp": ""}, {"id": "m2", "name": "يسري خالصه", "phone": "", "rsvp": ""}, {"id": "m3", "name": "سامي سنس", "phone": "", "rsvp": ""}, {"id": "m4", "name": "شرف الامور طيبه", "phone": "", "rsvp": ""}, {"id": "m5", "name": "شريف زهايمر", "phone": "", "rsvp": ""}, {"id": "m6", "name": "يوسف كيف مات عاد", "phone": "", "rsvp": ""}, {"id": "m7", "name": "فاروق الفيشاوي", "phone": "", "rsvp": ""}, {"id": "m8", "name": "سلطان الغرام", "phone": "", "rsvp": ""}];let sd=JSON.parse(localStorage.getItem('tg_seedids')||'null');if(!sd)sd=localStorage.getItem('tg_seeded')?D.slice(0,7).map(x=>x.id):[];let ch=0;D.forEach(m=>{if(!sd.includes(m.id)){sd.push(m.id);if(!S.members.some(x=>x.id===m.id||x.name===m.name)){S.members.push(m)}ch=1}});if(ch){localStorage.setItem('tg_seedids',JSON.stringify(sd));save()}}
-importHash();render();
+joinHash();if(!S.joined){const D=[{"id": "m1", "name": "مهندس مومن بيه باشا", "phone": "", "rsvp": ""}, {"id": "m2", "name": "يسري خالصه", "phone": "", "rsvp": ""}, {"id": "m3", "name": "سامي سنس", "phone": "", "rsvp": ""}, {"id": "m4", "name": "شرف الامور طيبه", "phone": "", "rsvp": ""}, {"id": "m5", "name": "شريف زهايمر", "phone": "", "rsvp": ""}, {"id": "m6", "name": "يوسف كيف مات عاد", "phone": "", "rsvp": ""}, {"id": "m7", "name": "فاروق الفيشاوي", "phone": "", "rsvp": ""}, {"id": "m8", "name": "سلطان الغرام", "phone": "", "rsvp": ""}];let sd=JSON.parse(localStorage.getItem('tg_seedids')||'null');if(!sd)sd=localStorage.getItem('tg_seeded')?D.slice(0,7).map(x=>x.id):[];let ch=0;D.forEach(m=>{if(!sd.includes(m.id)){sd.push(m.id);if(!S.members.some(x=>x.id===m.id||x.name===m.name)){S.members.push(m)}ch=1}});if(ch){localStorage.setItem('tg_seedids',JSON.stringify(sd));save()}}
+ensureRoom();importHash();render();startSync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
