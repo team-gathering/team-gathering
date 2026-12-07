@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>اللمة الحلوة</title><link rel="manifest" href="manifest.json">
+<title>اللمة الحلوة</title><link rel="manifest" href="manifest.json"><link rel="preload" as="image" href="intro.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="اللمة الحلوة"><meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#fff;color:var(--red);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
 header{position:sticky;top:0;z-index:500;background:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:1px solid var(--line)}
-header img{width:38px;height:38px;border-radius:9px}h1{margin:0;font-size:20px;letter-spacing:.3px}
+header img{width:40px;height:40px;border-radius:12px;object-fit:cover;box-shadow:0 2px 6px rgba(29,95,224,.3)}h1{margin:0;font-size:20px;letter-spacing:.3px}
 main{padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;color:#8fa8d8;padding:8px 2px 7px;font-size:11px;font-family:inherit}
@@ -42,6 +42,12 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:right;min-wid
 input[type=datetime-local]::-webkit-datetime-edit{padding:0;min-width:0;max-width:100%;overflow:hidden}
 input[type=datetime-local]::-webkit-calendar-picker-indicator{margin:0 0 0 2px;padding:0}
 .card{overflow-x:clip}
+#splash{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at 50% 60%,#3b1606 0,#150702 55%,#080301 100%);transition:opacity .35s;overflow:hidden;touch-action:manipulation}
+#splash.out{opacity:0;pointer-events:none}#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#splash .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff6d8,rgba(255,170,60,.6) 40%,transparent 70%);opacity:0;pointer-events:none}
+#spimg{position:absolute;left:50%;top:44%;width:min(62vw,270px);aspect-ratio:1;object-fit:cover;border-radius:30px;transform:translate(-50%,-50%) scale(.6);opacity:0;box-shadow:0 0 70px rgba(255,140,40,.65),0 10px 30px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .45s}
+#spimg.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+#sptt{position:absolute;left:0;right:0;top:calc(44% + min(31vw,135px) + 26px);text-align:center;color:#ffe7c2;font-size:28px;font-weight:800;opacity:0;transform:translateY(10px);transition:.5s .15s;text-shadow:0 0 18px rgba(255,140,40,.7)}#sptt.show{opacity:1;transform:none}
 /* 3D + polish */
 button.btn{box-shadow:0 4px 0 #123f9c,0 8px 14px rgba(29,95,224,.25);transition:transform .08s,box-shadow .08s}
 button.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123f9c,0 2px 5px rgba(29,95,224,.25)}
@@ -53,8 +59,8 @@ nav button b{transition:transform .25s}nav button.on b{transform:translateY(-4px
 .hero.mv{transition:none}
 .hero .row2{display:flex;gap:12px;align-items:center;transform:translateZ(30px)}
 .hero h2{color:#fff;font-size:21px;margin:0 0 4px}.hero .sub{opacity:.9;font-size:14px}
-.pin3d{width:84px;height:96px;flex:none;position:relative;transform-style:preserve-3d;animation:spin 7s linear infinite;transform:translateZ(50px)}
-.pin3d img{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;backface-visibility:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+.pin3d{width:92px;height:92px;flex:none;position:relative;transform-style:preserve-3d;animation:spin 7s linear infinite;transform:translateZ(50px)}
+.pin3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;backface-visibility:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
 @keyframes spin{from{transform:translateZ(50px) rotateY(-35deg)}50%{transform:translateZ(50px) rotateY(35deg)}to{transform:translateZ(50px) rotateY(-35deg)}}
 .hero .cd div{background:rgba(255,255,255,.18);color:#fff;transform:translateZ(18px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .hero .pill{background:rgba(255,255,255,.2);color:#fff}
@@ -69,7 +75,25 @@ nav button b{transition:transform .25s}nav button.on b{transform:translateY(-4px
 .nv{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:0;background:rgba(29,95,224,.9);color:#fff;font-size:26px;transform:translateY(-50%)}
 @media (prefers-reduced-motion:reduce){.pin3d{animation:none}.hero{transition:none}}
 </style></head>
-<body><header><img src="icon-192.png" alt=""><h1>اللمة الحلوة</h1><span id="st"></span></header><div id="nw" style="padding:10px 14px 0"></div>
+<body><div id="splash"><canvas id="spc"></canvas><div class="fl" id="spf"></div><img id="spimg" src="intro.jpg" alt=""><div id="sptt">اللمة الحلوة</div></div><script>(function(){const sp=document.getElementById('splash');if(!sp)return;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm){sp.remove();return}
+const day=new Date().toDateString();let short=false;try{short=localStorage.getItem('tg_splash')===day;localStorage.setItem('tg_splash',day)}catch(e){}
+const T=short?{show:.4,out:.85,end:1.2}:{show:.95,out:1.95,end:2.35};
+const c=document.getElementById('spc'),x=c.getContext('2d'),img=document.getElementById('spimg'),tt=document.getElementById('sptt'),fl=document.getElementById('spf');let W,H,D=Math.min(devicePixelRatio||1,1.5);
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}size();
+const P=[];let t0=performance.now(),done=0,shown=0,outd=0,burst=0;
+function spawn(k,big){const bx=W/2,by=H*.8;P.push({x:bx+(Math.random()-.5)*W*.16*k,y:by+Math.random()*10,vx:(Math.random()-.5)*28,vy:-(110+Math.random()*190)*(big?1.6:1),r:(16+Math.random()*30)*(.6+k*1.1)*(big?1.4:1),l:0,m:.7+Math.random()*.6})}
+function fin(){if(done)return;done=1;sp.classList.add('out');setTimeout(()=>sp.remove(),400)}
+sp.addEventListener('pointerdown',fin);
+let last=t0;function f(now){if(done)return;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+ const k=Math.min(1,t/(T.show*.9));const n=shown?0:Math.round(2+6*k);for(let i=0;i<n&&P.length<200;i++)spawn(k,false);
+ if(!burst&&t>=T.show-.12){burst=1;for(let i=0;i<40;i++)spawn(1,true);fl.style.transition='opacity .12s';fl.style.opacity='.85';setTimeout(()=>{fl.style.transition='opacity .7s';fl.style.opacity='0'},120)}
+ if(!shown&&t>=T.show){shown=1;img.classList.add('show');tt.classList.add('show')}
+ if(!outd&&t>=T.out){outd=1;fin()}
+ x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;const a=p.l/p.m;if(a>=1){P.splice(i,1);continue}p.vx+=(Math.random()-.5)*160*dt;p.x+=p.vx*dt+Math.sin(p.l*9+p.y*.03)*.6;p.y+=p.vy*dt;const r=p.r*(1-a*.7),al=(1-a)*(shown?.22:.55);
+  const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,r);const col=a<.25?'255,240,190':a<.55?'255,170,50':'230,70,20';g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,r,0,6.283);x.fill()}
+ x.globalCompositeOperation='source-over';requestAnimationFrame(f)}
+setTimeout(fin,(T.end+1)*1000);requestAnimationFrame(f)})()</script><header><img src="logo.jpg" alt=""><h1>اللمة الحلوة</h1><span id="st"></span></header><div id="nw" style="padding:10px 14px 0"></div>
 <main id="main"></main>
 <nav id="tabs"></nav><div id="toast"></div><div id="viewer"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>'use strict';
@@ -164,7 +188,7 @@ function nav(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on
 function render(){if(map){map.remove();map=null}nav();({home:rHome,tasks:rTasks,members:rMembers,gallery:rGallery,more:rMore})[tab]();window.scrollTo(0,0);showNews()}
 // ---- HOME ----
 function heroHTML(){const g=S.g,c=k=>S.members.filter(m=>m.rsvp===k).length,td=S.tasks.filter(t=>t.done).length,me=S.members.find(m=>m.id===S.me);
- return `<div class="scene"><div class="hero" id="hero"><div class="row2"><div class="pin3d">${'<img src="icon-192.png" alt="" style="transform:translateZ(%spx)">'.replace('%s','0')}${[-6,-3,3,6].map(z=>`<img src="icon-192.png" alt="" style="transform:translateZ(${z}px);opacity:.9">`).join('')}</div>
+ return `<div class="scene"><div class="hero" id="hero"><div class="row2"><div class="pin3d">${'<img src="logo.jpg" alt="" style="transform:translateZ(%spx)">'.replace('%s','0')}${[-6,-3,3,6].map(z=>`<img src="logo.jpg" alt="" style="transform:translateZ(${z}px);opacity:.9">`).join('')}</div>
  <div style="flex:1;min-width:0"><h2>${esc(g.title||'اللمة الحلوة')}</h2><div class="sub">${g.date?esc(fmtDate(g.date)):'الموعد لسه'}</div><div class="sub">${g.place?'📍 '+esc(g.place):''}</div><div class="sub" id="wx"></div></div></div>
  <div id="cd" style="margin-top:12px"></div>
  <div class="stats"><div><b>${c('y')}</b>جاي</div><div><b>${c('m')}</b>يمكن</div><div><b>${c('n')}</b>مش جاي</div><div><b>${td}/${S.tasks.length}</b>مهام</div></div>
