@@ -150,6 +150,7 @@ function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),to
  <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>`;
  $('#cadd').onclick=()=>{const a=+$('#ca').value;if(!a||!$('#cn').value.trim())return;S.costs.push({id:uid(),name:$('#cn').value.trim(),amt:a,who:$('#cw').value});save();rMore()};
  $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore()}}}
+if(!S.members.length&&!localStorage.getItem('tg_seeded')){S.members=[{"id": "m1", "name": "مهندس مومن بيه باشا", "phone": "", "rsvp": ""}, {"id": "m2", "name": "يسري خالصه", "phone": "", "rsvp": ""}, {"id": "m3", "name": "سامي سنس", "phone": "", "rsvp": ""}, {"id": "m4", "name": "شرف الامور طيبه", "phone": "", "rsvp": ""}, {"id": "m5", "name": "شريف زهايمر", "phone": "", "rsvp": ""}, {"id": "m6", "name": "يوسف كيف مات عاد", "phone": "", "rsvp": ""}, {"id": "m7", "name": "فاروق الفيشاوي", "phone": "", "rsvp": ""}];localStorage.setItem('tg_seeded','1');save()}
 importHash();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
