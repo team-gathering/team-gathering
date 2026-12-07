@@ -49,10 +49,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.className='on';setTimeou
 // ---- shared link (state without photos) ----
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function shareLink(){const{g,members,tasks,costs}=S;return location.origin+location.pathname+'#d='+b64e({g,members,tasks,costs})}
+function shareLink(){const{g,tasks,costs}=S;const members=S.members.map(m=>({id:m.id,name:m.name,rsvp:m.rsvp}));return location.origin+location.pathname+'#d='+b64e({g,members,tasks,costs})}
 function importHash(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const d=b64d(m[1]);history.replaceState(null,'',location.pathname);
  if(S.g.title||S.members.length){if(!confirm('وصلك تجمع جديد: '+(d.g.title||'')+'\nتستبدل التجمع الحالي بيه؟'))return;S.history.unshift({g:S.g,at:Date.now()})}
- Object.assign(S,{g:d.g,members:d.members||[],tasks:d.tasks||[],costs:d.costs||[]});save();toast('تم استلام التجمع ✅')}catch(e){}}
+ const oldM=S.members;Object.assign(S,{g:d.g,members:(d.members||[]).map(m=>({id:m.id,name:m.name,rsvp:m.rsvp||'',phone:((oldM.find(o=>o.id===m.id)||{}).phone)||''})),tasks:d.tasks||[],costs:d.costs||[]});save();toast('تم استلام التجمع ✅')}catch(e){}}
 // ---- helpers ----
 const gmaps=()=>S.g.lat!=null?`https://www.google.com/maps/search/?api=1&query=${S.g.lat},${S.g.lng}`:'';
 const fmtDate=d=>d?new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'';
