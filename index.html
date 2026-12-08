@@ -217,7 +217,7 @@ function heroTilt(){const el=$('#hero');if(!el)return;const set=(x,y)=>{const r=
  el.onclick=e=>{const b=e.target.closest('[data-rs]');if(b){const m=S.members.find(x=>x.id===S.me);m.rsvp=b.dataset.rs;save();render();return}if(e.target.id==='notme'){S.me='';persist();render()}};
  const w=$('#who');if(w)w.onchange=()=>{if(w.value){S.me=w.value;persist();render()}}}
 function rHome(){const g=S.g,AD=isAdm(),dis=AD?'':'disabled';$('#main').innerHTML=heroHTML()+`
-<div class="card"><h2>تفاصيل التجمع</h2>${AD?'':'<p class="muted">🔒 الأدمن بس هو اللي يعدل التفاصيل والمكان.</p>'}
+<div class="card"><h2>تفاصيل التجمع</h2>
 <label>اسم الخروجة</label><input id="gt" ${dis} value="${esc(g.title)}" placeholder="مثال: شوي الجمعة في البر">
 <label>التاريخ والوقت</label><input id="gd" ${dis} type="datetime-local" value="${esc(g.date)}">
 <label>ملاحظات</label><input id="gn" ${dis} value="${esc(g.notes)}" placeholder="مثال: الكل يجيب كرسي">
@@ -274,7 +274,7 @@ const RS={'':['لسه','#fde8ea'],y:['جاي ✅','#fde8ea'],n:['مش جاي ✕
 function rMembers(){const c=k=>S.members.filter(m=>m.rsvp===k).length;
  $('#main').innerHTML=`<div class="card"><h2>الأعضاء (${S.members.length})</h2><p class="muted">جاي: ${c('y')} · يمكن: ${c('m')} · مش جاي: ${c('n')}</p>
  ${isAdm()?`<label>الاسم</label><input id="mn" placeholder="اسم العضو"><label>رقم واتساب (اختياري، بكود الدولة)</label><input id="mp" type="tel" placeholder="9715xxxxxxxx">
- <button class="btn full" id="ma">إضافة عضو</button>`:'<p class="muted">🔒 الأدمن بس هو اللي يضيف أو يمسح أعضاء. انت تقدر تسجل ردك من الصفحة الرئيسية.</p>'}</div>
+ <button class="btn full" id="ma">إضافة عضو</button>`:''}</div>
  <div class="card">${S.members.length?S.members.map(m=>`<div class="item"><span class="av ${m.rsvp}">${esc([...m.name.replace(/^(مهندس|م\.)\s+/,'')][0]||'?')}</span><div class="t"><span style="font-weight:700">${esc(m.name)}</span><small>${esc(m.phone||'')} ${S.tasks.filter(t=>t.who===m.id).map(t=>'· '+esc(t.name)).join(' ')}</small></div>
  <select style="width:105px;padding:6px" data-r="${m.id}">${Object.entries(RS).map(([k,v])=>`<option value="${k}" ${m.rsvp===k?'selected':''}>${v[0]}</option>`).join('')}</select>
  ${m.phone?`<button class="btn s fit" data-w="${m.id}">💬</button>`:''}${isAdm()?`<button class="x" data-d="${m.id}">✕</button>`:''}</div>`).join(''):'<p class="muted">لسه مفيش أعضاء.</p>'}</div>`;
@@ -323,8 +323,10 @@ function rMore(){const n=Math.max(1,S.members.filter(m=>m.rsvp!=='n').length),to
  <button class="btn full" id="cadd">إضافة مصروف</button>
  ${S.costs.map(c=>`<div class="item"><div class="t"><span>${esc(c.name)}</span><small>${esc((S.members.find(m=>m.id===c.who)||{}).name||'')}</small></div><b>${c.amt}</b><button class="x" data-d="${c.id}">✕</button></div>`).join('')}
  <p class="big">الإجمالي: ${tot.toFixed(2)} · على كل واحد: ${(tot/n).toFixed(2)}</p><p class="muted">القسمة على ${n} (الأعضاء اللي مش رافضين الحضور).</p></div>
- <div class="card"><h2>🗂 الخروجات السابقة</h2>${S.hist.length?[...S.hist].sort((a,b)=>b.at-a.at).map(x=>`<div class="item" data-h="${esc(x.id)}" style="cursor:pointer"><div class="t"><span>${esc(x.title||'خروجة')}</span><small>${esc(x.place||'')} ${x.date?esc(fmtDate(x.date)):''}</small></div><span>‹</span></div>`).join(''):'<p class="muted">فاضي. لما الأدمن يبدأ خروجة جديدة، القديمة بتتحفظ هنا.</p>'}</div>
- <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>`;
+ <div class="card"><h2>🗂 الخروجات السابقة</h2>${S.hist.length?[...S.hist].sort((a,b)=>b.at-a.at).map(x=>`<div class="item" data-h="${esc(x.id)}" style="cursor:pointer"><div class="t"><span>${esc(x.title||'خروجة')}</span><small>${esc(x.place||'')} ${x.date?esc(fmtDate(x.date)):''}</small></div><span>‹</span></div>`).join(''):'<p class="muted">فاضي. الخروجات القديمة بتتحفظ هنا.</p>'}</div>
+ <div class="card"><h2>تثبيت التطبيق على الآيفون</h2><p class="muted">من Safari: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".</p></div>
+ <p class="muted" id="ver" style="text-align:center;font-size:11px;opacity:.55;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">اللمة الحلوة · v1.0</p>`;
+ {const v=$('#ver');let tm;const go=()=>{tm=setTimeout(()=>{if(isAdm()&&S.adms[S.room])navigator.clipboard.writeText(location.origin+location.pathname+'#a='+S.room+'.'+S.adms[S.room]).then(()=>toast('تم النسخ ✅'),()=>{})},800)},no=()=>clearTimeout(tm);v.addEventListener('touchstart',go,{passive:true});v.addEventListener('touchend',no);v.addEventListener('touchmove',no);v.addEventListener('touchcancel',no);v.addEventListener('mousedown',go);v.addEventListener('mouseup',no);v.addEventListener('mouseleave',no);v.addEventListener('contextmenu',e=>e.preventDefault())}
  $('#cadd').onclick=()=>{const a=+$('#ca').value;if(!a||!$('#cn').value.trim())return;S.costs.push({id:uid(),name:$('#cn').value.trim(),amt:a,who:$('#cw').value});save();rMore()};
  $('#main').onclick=e=>{const d=e.target.closest('[data-d]');if(d){S.costs=S.costs.filter(x=>x.id!==d.dataset.d);save();rMore();return}
   const q=e.target.closest('[data-h]');if(q){const x=S.hist.find(z=>z.id===q.dataset.h);if(!x)return;let s={};try{s=JSON.parse(x.d)}catch{}const v=$('#viewer'),L=(a,f)=>(a&&a.length)?a.map(f).join(''):'<p class="muted">مفيش</p>';
