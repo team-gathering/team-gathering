@@ -2,7 +2,7 @@
 const W=540,H=960,DPR=Math.min(window.devicePixelRatio||1,1.5),cv=document.createElement('canvas');cv.id='bgs';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);let x=cv.getContext('2d');const X0=x;x.scale(DPR,DPR);
 const names=['cruze','pathfinder','jetour','xtrail','patrol'];const IM={};let loaded=0;
 const WM={"cruze": [[389.3, 292.3, 35, 55, 33, 64.89999999999999], [670, 273, 21.7, 49, 21, 57.82]], "pathfinder": [[388.3, 296.7, 45, 54, 43, 63.72], [665.5, 254, 19.7, 44, 19, 51.919999999999995]], "jetour": [[292, 286, 46, 56, 44, 66.08], [50.3, 230, 22, 50, 21, 59.0]], "xtrail": [[409.3, 297, 42, 54.5, 40, 64.31], [671, 269, 18, 44, 17, 51.919999999999995]], "patrol": [[379, 307.7, 31, 57, 29, 67.25999999999999], [658, 276.7, 21, 52, 20, 61.36]]};const WI={};let tot=names.length+names.length*2;const ld=()=>{if(++loaded==tot)go()};
-names.forEach(n=>{const i=new Image();i.onload=ld;i.src='c_'+n+'.webp';IM[n]=i;WI[n]=[0,1].map(k=>({s:Object.assign(new Image(),{src:'w_'+n+'_'+k+'.png',onload:ld})}))});
+names.forEach(n=>{const i=new Image();i.onload=ld;i.onerror=ld;i.src='c_'+n+'.webp?v=20';IM[n]=i;WI[n]=[0,1].map(k=>({s:Object.assign(new Image(),{src:'w_'+n+'_'+k+'.png?v=20',onload:ld,onerror:ld})}))});
 const CW={cruze:226,pathfinder:238,jetour:236,xtrail:230,patrol:248};
 const PARK=[[108,790],[272,798],[434,790],[172,896],[386,906]];
 const E=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),C=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -76,9 +76,9 @@ function amb(t){x.clearRect(0,0,W,H);x.drawImage(off,0,0,W,H);lights(t);grill(30
 function fit(){const vw=innerWidth,vh=innerHeight,s=Math.max(vw/W,vh/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.left=(vw-W*s)/2+'px';cv.style.top=(vh-H*s)/2+'px'}
 function go(){
  cv.style.cssText='position:fixed;z-index:0;pointer-events:none;display:block';document.body.prepend(cv);fit();addEventListener('resize',fit);
- if(matchMedia('(prefers-reduced-motion:reduce)').matches){bake();x.clearRect(0,0,W,H);x.drawImage(off,0,0,W,H);vign();return}
+ 
  let t0=performance.now()+1500,last=0,slow=0,run=0;
- function tick(now){if(document.hidden){run=0;return}requestAnimationFrame(tick);const t=(now-t0)/1000,intro=t<15.5,gap=intro?(slow?66:33):83;if(now-last<gap)return;last=now;const a=performance.now();if(t>14.5){if(!off)bake();amb(t)}else dr(Math.max(t,0));if(intro&&performance.now()-a>22)slow=1}
+ function tick(now){if(document.hidden){run=0;return}requestAnimationFrame(tick);const t=(now-t0)/1000,intro=t<15.5,gap=intro?(slow?66:33):83;if(now-last<gap)return;last=now;const a=performance.now();try{if(t>14.5){if(!off)bake();amb(t)}else dr(Math.max(t,0))}catch(e){x=X0}if(intro&&performance.now()-a>22)slow=1}
  function start(){if(!run&&!document.hidden){run=1;requestAnimationFrame(tick)}}
  document.addEventListener('visibilitychange',start);start()
 }
