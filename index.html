@@ -215,7 +215,7 @@ let wxK='',wxT='';async function weather(){const g=S.g,el=$('#wx');if(!el||g.lat
 function heroTilt(){const el=$('#hero');if(!el)return;const set=(x,y)=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((x-r.left)/r.width-.5)*16+'deg');el.style.setProperty('--rx',(-((y-r.top)/r.height-.5))*12+'deg')};
  el.ontouchstart=el.onpointerdown=()=>el.classList.add('mv');el.ontouchmove=e=>set(e.touches[0].clientX,e.touches[0].clientY);el.onpointermove=e=>{if(e.pointerType==='mouse')set(e.clientX,e.clientY)};
  const end=()=>{el.classList.remove('mv');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')};el.ontouchend=el.onpointerleave=end;
- el.onclick=e=>{const b=e.target.closest('[data-rs]');if(b){const m=S.members.find(x=>x.id===S.me);m.rsvp=b.dataset.rs;save();render();return}if(e.target.id==='notme'){S.me='';persist();render()}};
+ el.onclick=e=>{const b=e.target.closest('[data-rs]');if(b){const m=S.members.find(x=>x.id===S.me);m.rsvp=m.rsvp===b.dataset.rs?'':b.dataset.rs;save();render();return}if(e.target.id==='notme'){S.me='';persist();render()}};
  const w=$('#who');if(w)w.onchange=()=>{if(w.value){S.me=w.value;persist();render()}}}
 function rHome(){const g=S.g,AD=isAdm(),dis=AD?'':'disabled';$('#main').innerHTML=heroHTML()+`
 <div class="card"><h2>تفاصيل التجمع</h2>
